@@ -39,3 +39,16 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# design handoff: keep the HTML reference + assets, not the bundle or raw uploads
+*-handoff.zip
+/design/uploads/
+/design/.thumbnail
+
+# local Claude Code settings (shared project config like CLAUDE.md stays tracked)
+.claude/settings.local.json
+
+# editors / OS
+.idea/
+.vscode/
+Thumbs.db

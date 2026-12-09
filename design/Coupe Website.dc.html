@@ -1,0 +1,305 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet data-dc-atomics><meta name="design_doc_mode" content="canvas"><script src="./image-slot.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&amp;family=DM+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet"><style>body{margin:0;background:#e9e6df;font-family:'Bricolage Grotesque',system-ui,sans-serif;-webkit-font-smoothing:antialiased}a{color:inherit}a:hover{color:#A8642B}.dv-turn{padding:40px 44px 32px;border-bottom:1px solid rgba(0,0,0,.08);scroll-margin-top:16px}.dv-thd{display:flex;align-items:baseline;gap:10px;margin:0 0 20px}.dv-tid{font:600 10px ui-monospace,Menlo,monospace;padding:3px 7px;background:#1a1a1a;color:#fff;border-radius:4px;text-decoration:none}.dv-tname{font:600 13px/1.2 system-ui,sans-serif;color:#1a1a1a}.dv-opts{display:flex;flex-wrap:wrap;gap:40px;align-items:flex-start}.dv-opt{flex:none;display:flex;flex-direction:column;gap:9px;scroll-margin-top:16px}.dv-oid{font:600 10.5px ui-monospace,Menlo,monospace;padding:3px 7px;background:rgba(0,0,0,.08);color:#1a1a1a;border-radius:5px;text-decoration:none}.dv-olabel{display:flex;align-items:baseline;gap:8px;font:400 12px/1.3 system-ui,sans-serif;color:rgba(0,0,0,.6)}.dv-card{max-width:100%;background:#fff;border:1px solid rgba(0,0,0,.08);border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.06);overflow:hidden}.dv-opt:target .dv-oid{background:#2a78d6;color:#fff}.dv-next{margin:22px 0 0;font:12px/1.5 system-ui,sans-serif;color:rgba(0,0,0,.55)}</style></helmet>
+<section class="dv-turn" id="t2">
+<div class="dv-thd"><a class="dv-tid" href="#t2">2</a><span class="dv-tname">Membership (CRM-ready) + visual menu — one per direction</span></div>
+<div style="max-width:1100px;margin:0 0 28px;font:13px/1.55 system-ui,sans-serif;color:rgba(0,0,0,.7)">Membership hero → “Become a member” opens a coming-soon modal that captures an email/WhatsApp (your future CRM waitlist). Menu is photo-led, grouped by category. Click the button to see the modal; drop drink photos onto the empty frames.</div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="2a"><div class="dv-olabel"><a class="dv-oid" href="#2a">2a</a>Tile Wall — lime plate hero, photo tiles</div>
+<div class="dv-card" style="width:1200px;background:#EEE8DA;color:#1D1B19">
+<div style="position:relative;height:640px;background:url(assets/p-wall.jpg) center 35%/cover;display:flex;align-items:center;justify-content:center">
+<div style="position:absolute;inset:0;background:rgba(29,27,25,.45)"></div>
+<div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center;color:#EEE8DA">
+<div style="font:500 12px 'DM Mono',monospace;letter-spacing:.12em">COUPÉ MEMBERSHIP</div>
+<h2 style="margin:0;background:#D8F23A;color:#1D3FB0;padding:14px 30px 18px;font-size:76px;line-height:1;font-weight:800;letter-spacing:-.03em;box-shadow:0 0 60px rgba(216,242,58,.55)">JOIN THE REGULARS</h2>
+<p style="margin:0;font-size:18px;line-height:1.5;max-width:520px;text-wrap:pretty">For the ones who keep coming back. Stamps, early invites, and a few things we only share with members.</p>
+<span onClick="{{ openA }}" style="cursor:pointer;background:#EEE8DA;color:#1D1B19;padding:15px 28px;border-radius:999px;font-size:15px;font-weight:600">Become a member</span>
+</div>
+<sc-if value="{{ modalA }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(29,27,25,.6);display:flex;align-items:center;justify-content:center">
+<div style="position:relative;width:560px;background:#EEE8DA;border:2px solid #D6DE6A;padding:48px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center">
+<span onClick="{{ closeA }}" style="cursor:pointer;position:absolute;top:16px;right:20px;font-size:22px">×</span>
+<div style="width:110px;height:52px;background:#A8642B;-webkit-mask:url(assets/logo-mask.png) center/contain no-repeat;mask:url(assets/logo-mask.png) center/contain no-repeat"></div>
+<div style="background:#D8F23A;color:#1D3FB0;font:500 11px 'DM Mono',monospace;letter-spacing:.1em;padding:5px 10px">COMING SOON</div>
+<h3 style="margin:0;font-size:36px;line-height:1.05;font-weight:700;letter-spacing:-.02em">The card's still being printed.</h3>
+<p style="margin:0;font-size:16px;line-height:1.5;color:#6E6656">Leave your details — you'll be first to know when it's ready.</p>
+<div style="display:flex;gap:8px;width:100%"><span style="flex:1;border:1.5px solid #CFC6B2;background:#fff;padding:14px 16px;font-size:15px;color:#9A917F;text-align:left">Email or WhatsApp</span><span style="background:#1D1B19;color:#EEE8DA;padding:14px 22px;font-size:15px;font-weight:600">Notify me</span></div>
+</div></div>
+</sc-if>
+</div>
+<div style="padding:88px 56px;background-color:#EEE8DA">
+<div style="display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:36px"><h2 style="margin:0;font-size:56px;font-weight:700;letter-spacing:-.03em">Classic</h2><div style="display:flex;gap:8px;font-size:14px;font-weight:500"><span style="background:#1D1B19;color:#EEE8DA;padding:9px 18px;border-radius:999px">Classic</span><span style="padding:9px 18px;border-radius:999px;border:1.5px solid #CFC6B2">Signature</span><span style="padding:9px 18px;border-radius:999px;border:1.5px solid #CFC6B2">Not coffee</span><span style="padding:9px 18px;border-radius:999px;border:1.5px solid #CFC6B2">Bites</span></div></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid #D6DE6A;border-left:2px solid #D6DE6A">
+<div style="border-right:2px solid #D6DE6A;border-bottom:2px solid #D6DE6A;display:flex;flex-direction:column"><div style="aspect-ratio:1;background:#F7F4EC"><image-slot id="2a-black" shape="rect" placeholder="Long Black photo"></image-slot></div><div style="padding:22px 24px;border-top:2px solid #D6DE6A"><div style="display:flex;justify-content:space-between;font-size:22px;font-weight:600"><span>Black</span><span>28k</span></div><div style="font-size:15px;color:#6E6656;margin-top:6px">Clean and bold. Nutty, sweet, crisp.</div></div></div>
+<div style="border-right:2px solid #D6DE6A;border-bottom:2px solid #D6DE6A;display:flex;flex-direction:column"><div style="aspect-ratio:1;background:#F7F4EC"><image-slot id="2a-white" shape="rect" placeholder="Iced Latte photo"></image-slot></div><div style="padding:22px 24px;border-top:2px solid #D6DE6A"><div style="display:flex;justify-content:space-between;font-size:22px;font-weight:600"><span>White</span><span>35k</span></div><div style="font-size:15px;color:#6E6656;margin-top:6px">Espresso, silky milk, chocolate finish.</div></div></div>
+<div style="border-right:2px solid #D6DE6A;border-bottom:2px solid #D6DE6A;display:flex;flex-direction:column"><div style="aspect-ratio:1;background:#F7F4EC"><image-slot id="2a-latte" shape="rect" placeholder="Coupé Latte photo"></image-slot></div><div style="padding:22px 24px;border-top:2px solid #D6DE6A"><div style="display:flex;justify-content:space-between;font-size:22px;font-weight:600"><span>Coupé Latte</span><span>38k</span></div><div style="font-size:15px;color:#6E6656;margin-top:6px">House blend, a little caramel.</div></div></div>
+</div>
+</div>
+</div></div>
+
+<div class="dv-opt" id="2b"><div class="dv-olabel"><a class="dv-oid" href="#2b">2b</a>After Dark — full-bleed dusk hero, spotlight menu</div>
+<div class="dv-card" style="width:1200px;background:#141311;color:#EDE6D8;border-color:#000">
+<div style="position:relative;height:640px;background:url(assets/p-sign.jpg) center 60%/cover;display:flex;align-items:center;justify-content:center">
+<div style="position:absolute;inset:0;background:rgba(20,19,17,.55)"></div>
+<div style="position:relative;display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center">
+<div style="font:400 12px 'DM Mono',monospace;letter-spacing:.12em;color:#E39A4C">MEMBERSHIP</div>
+<h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:104px;line-height:.95">Join the <em>regulars.</em></h2>
+<p style="margin:0;font-size:18px;line-height:1.55;max-width:540px;color:#C9C1B2;text-wrap:pretty">For the ones who keep coming back. Exclusive access, early invites, and a few things we only share with members.</p>
+<span onClick="{{ openB }}" style="cursor:pointer;border:1px solid #EDE6D8;padding:14px 28px;border-radius:999px;font-size:15px;font-weight:500">Become a member</span>
+</div>
+<sc-if value="{{ modalB }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(10,9,8,.78);backdrop-filter:blur(6px);display:flex;align-items:center;justify-content:center">
+<div style="position:relative;width:580px;background:#1C1B18;border:1px solid #2E2B26;border-radius:20px;padding:52px;box-sizing:border-box;display:flex;flex-direction:column;align-items:center;gap:18px;text-align:center">
+<span onClick="{{ closeB }}" style="cursor:pointer;position:absolute;top:18px;right:22px;font-size:22px;color:#9E978A">×</span>
+<div style="filter:drop-shadow(0 0 6px #E39A4C) drop-shadow(0 0 16px rgba(227,154,76,.7))"><div style="width:104px;height:49px;background:#1A1714;-webkit-mask:url(assets/logo-mask.png) center/contain no-repeat;mask:url(assets/logo-mask.png) center/contain no-repeat"></div></div>
+<h3 style="margin:8px 0 0;font-family:'Instrument Serif',serif;font-weight:400;font-size:48px;line-height:1">Coming <em>soon.</em></h3>
+<p style="margin:0;font-size:16px;line-height:1.55;color:#9E978A">We're building something worth the wait. Leave your number and we'll tell you the moment it opens.</p>
+<div style="display:flex;gap:8px;width:100%;margin-top:6px"><span style="flex:1;border:1px solid #37332D;border-radius:999px;padding:14px 20px;font-size:15px;color:#7D766A;text-align:left">Email or WhatsApp</span><span style="background:#EDE6D8;color:#141311;border-radius:999px;padding:14px 24px;font-size:15px;font-weight:600">Notify me</span></div>
+</div></div>
+</sc-if>
+</div>
+<div style="padding:104px 64px;display:flex;flex-direction:column;align-items:center;gap:56px">
+<div style="display:flex;flex-direction:column;align-items:center;gap:18px"><div style="display:flex;gap:28px;font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#7D766A"><span style="color:#E39A4C">CLASSIC</span><span>SIGNATURE</span><span>NOT COFFEE</span><span>PLATES</span></div><h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:80px;line-height:1">Classic</h2></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;width:100%">
+<div style="display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center"><div style="width:100%;aspect-ratio:4/5;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#2A2621,#161513 70%)"><image-slot id="2b-black" radius="12" placeholder="Long Black photo"></image-slot></div><div style="font-family:'Instrument Serif',serif;font-size:34px">Black</div><div style="font-size:15px;line-height:1.5;color:#9E978A;max-width:280px">A clean, bold brew. Nutty, sweet, crisp.</div><div style="font:400 13px 'DM Mono',monospace;color:#E39A4C">28</div></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center"><div style="width:100%;aspect-ratio:4/5;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#2A2621,#161513 70%)"><image-slot id="2b-white" radius="12" placeholder="Iced Latte photo"></image-slot></div><div style="font-family:'Instrument Serif',serif;font-size:34px">White</div><div style="font-size:15px;line-height:1.5;color:#9E978A;max-width:280px">Espresso with silky milk and a chocolate finish.</div><div style="font:400 13px 'DM Mono',monospace;color:#E39A4C">35</div></div>
+<div style="display:flex;flex-direction:column;align-items:center;gap:22px;text-align:center"><div style="width:100%;aspect-ratio:4/5;border-radius:12px;background:radial-gradient(ellipse at 50% 40%,#2A2621,#161513 70%)"><image-slot id="2b-latte" radius="12" placeholder="Coupé Latte photo"></image-slot></div><div style="font-family:'Instrument Serif',serif;font-size:34px">Coupé Latte</div><div style="font-size:15px;line-height:1.5;color:#9E978A;max-width:280px">House blend, steamed milk, a little caramel.</div><div style="font:400 13px 'DM Mono',monospace;color:#E39A4C">38</div></div>
+</div>
+</div>
+</div></div>
+
+<div class="dv-opt" id="2c"><div class="dv-olabel"><a class="dv-oid" href="#2c">2c</a>Walnut &amp; Steel — split hero, editorial menu plates</div>
+<div class="dv-card" style="width:1200px;background:#F3F0EA;color:#1D1B19">
+<div style="position:relative;display:grid;grid-template-columns:1fr 1fr;height:640px">
+<div style="background:#4E3220;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),linear-gradient(180deg,#5A3A25,#43291A);color:#EDE3D2;padding:64px 56px;display:flex;flex-direction:column;justify-content:space-between">
+<div style="font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#D8C7AC">Nº 05 — MEMBERSHIP</div>
+<div style="display:flex;flex-direction:column;gap:24px"><h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:96px;line-height:.92">Join the<br><em>regulars.</em></h2><p style="margin:0;font-size:17px;line-height:1.55;max-width:400px;color:#E2D5C0">Stamps, early invites to cuppings and launches, and a few things we only share with members.</p><span onClick="{{ openC }}" style="cursor:pointer;align-self:flex-start;background:#EDE3D2;color:#4E3220;padding:15px 28px;border-radius:999px;font-size:15px;font-weight:600">Become a member</span></div>
+</div>
+<div style="background:url(assets/p-plinth.jpg) center 70%/cover"></div>
+<sc-if value="{{ modalC }}" hint-placeholder-val="{{ false }}">
+<div style="position:absolute;inset:0;background:rgba(40,28,18,.55);display:flex;align-items:center;justify-content:center">
+<div style="position:relative;width:600px;background:#F3F0EA;border-radius:6px;padding:52px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+<span onClick="{{ closeC }}" style="cursor:pointer;position:absolute;top:18px;right:22px;font-size:22px;color:#8A8172">×</span>
+<div style="font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172">COMING SOON</div>
+<h3 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:52px;line-height:.95">Worth the <em>wait.</em></h3>
+<p style="margin:0;font-size:16px;line-height:1.55;color:#4A443B">The membership program is almost ready. Leave your details and you'll hear first.</p>
+<div style="display:flex;flex-direction:column;margin-top:4px"><span style="padding:14px 0;border-top:1px solid #DDD6C9;font-size:15px;color:#8A8172">Name</span><span style="padding:14px 0;border-top:1px solid #DDD6C9;border-bottom:1px solid #DDD6C9;font-size:15px;color:#8A8172">Email or WhatsApp</span></div>
+<span style="align-self:flex-start;background:#4E3220;color:#EDE3D2;padding:15px 28px;border-radius:999px;font-size:15px;font-weight:600;margin-top:6px">Notify me</span>
+</div></div>
+</sc-if>
+</div>
+<div style="padding:88px 56px">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:48px;border-bottom:1.5px solid #1D1B19;padding-bottom:20px"><h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:80px;line-height:1">Classic</h2><div style="display:flex;gap:24px;font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172"><span style="color:#1D1B19">CLASSIC</span><span>SIGNATURE</span><span>NOT COFFEE</span><span>PLATES</span></div></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:32px">
+<div style="display:flex;flex-direction:column;gap:18px"><div style="aspect-ratio:3/4;background:#E8E3DA"><image-slot id="2c-black" shape="rect" placeholder="Long Black photo"></image-slot></div><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:'Instrument Serif',serif;font-size:32px">Black</span><span style="font-family:'DM Mono',monospace;font-size:14px">28</span></div><div style="font-size:15px;line-height:1.5;color:#4A443B">A clean, bold brew. Nutty, sweet, crisp.</div></div>
+<div style="display:flex;flex-direction:column;gap:18px"><div style="aspect-ratio:3/4;background:#E8E3DA"><image-slot id="2c-white" shape="rect" placeholder="Iced Latte photo"></image-slot></div><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:'Instrument Serif',serif;font-size:32px">White</span><span style="font-family:'DM Mono',monospace;font-size:14px">35</span></div><div style="font-size:15px;line-height:1.5;color:#4A443B">Espresso, silky milk, chocolate finish.</div></div>
+<div style="display:flex;flex-direction:column;gap:18px"><div style="aspect-ratio:3/4;background:#E8E3DA"><image-slot id="2c-latte" shape="rect" placeholder="Coupé Latte photo"></image-slot></div><div style="display:flex;justify-content:space-between;align-items:baseline"><span style="font-family:'Instrument Serif',serif;font-size:32px">Coupé Latte</span><span style="font-family:'DM Mono',monospace;font-size:14px">38</span></div><div style="font-size:15px;line-height:1.5;color:#4A443B">House blend, steamed milk, a little caramel.</div></div>
+</div>
+</div>
+</div></div>
+
+</div>
+</section>
+<section class="dv-turn" id="t1">
+<div class="dv-thd"><a class="dv-tid" href="#t1">1</a><span class="dv-tname">Website + loyalty card — three directions from the shop itself</span></div>
+<div style="max-width:1100px;margin:0 0 28px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:24px;font:13px/1.55 system-ui,sans-serif;color:rgba(0,0,0,.7)">
+<div><div style="font:500 10.5px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#1a1a1a;margin-bottom:6px">What I took from the photos</div>Cream tile wall with lime grout · neon-lime plate signage · walnut panels · brushed-steel plinth · convex mirrors · caramel brush logo, backlit at night · calm one-liners on glass.</div>
+<div><div style="font:500 10.5px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#1a1a1a;margin-bottom:6px">Assumptions</div>Brand showcase first, calm copy, English. Menu items, prices (IDR), hours and address are drafted placeholders — send the real ones and I'll swap them in.</div>
+<div><div style="font:500 10.5px 'DM Mono',monospace;letter-spacing:.08em;text-transform:uppercase;color:#1a1a1a;margin-bottom:6px">How they differ</div><a class="dv-oid" href="#1a">1a</a> day, tile grid, top nav · <a class="dv-oid" href="#1b">1b</a> night, full-bleed photo, floating nav · <a class="dv-oid" href="#1c">1c</a> editorial, walnut side rail, steel card.</div>
+</div>
+<div class="dv-opts">
+
+<div class="dv-opt" id="1a"><div class="dv-olabel"><a class="dv-oid" href="#1a">1a</a>Tile Wall — daylight, lime grout grid, sign-plate accents</div>
+<div class="dv-card" style="width:1200px;background:#EEE8DA;color:#1D1B19">
+<div style="background-color:#EEE8DA;background-image:linear-gradient(#D6DE6A 2px,transparent 2px),linear-gradient(90deg,#D6DE6A 2px,transparent 2px);background-size:80px 80px;background-position:-1px -1px">
+<div style="display:flex;align-items:center;justify-content:space-between;padding:24px 56px;background:#EEE8DA;border-bottom:2px solid #D6DE6A">
+<div style="width:110px;height:52px;background:#A8642B;-webkit-mask:url(assets/logo-mask.png) left center/contain no-repeat;mask:url(assets/logo-mask.png) left center/contain no-repeat"></div>
+<div style="display:flex;gap:40px;font-size:15px;font-weight:500"><span>Menu</span><span>Rewards</span><span>Visit</span></div>
+<div style="display:flex;align-items:center;gap:8px;font:500 12px 'DM Mono',monospace;letter-spacing:.04em"><span style="width:8px;height:8px;border-radius:50%;background:#9DB51E"></span>OPEN TODAY · 08–23</div>
+</div>
+<div style="display:grid;grid-template-columns:1.1fr .9fr;gap:56px;padding:80px 56px 80px">
+<div style="display:flex;flex-direction:column;justify-content:center;gap:28px">
+<div style="font:500 12px 'DM Mono',monospace;letter-spacing:.1em;text-transform:uppercase;background:#EEE8DA;align-self:flex-start;padding:4px 8px">A place between things</div>
+<h1 style="margin:0;font-size:96px;line-height:.95;font-weight:700;letter-spacing:-.035em;background:#EEE8DA;padding:8px 8px 14px;align-self:flex-start">I'd like to<br><span style="font-weight:300">(</span>linger<span style="font-weight:300">)</span> here.</h1>
+<p style="margin:0;font-size:19px;line-height:1.5;max-width:420px;background:#EEE8DA;padding:4px 8px;text-wrap:pretty">Coffee, small plates and a long table under the ferns. Stay as long as you like.</p>
+<div style="display:flex;gap:12px;padding-left:8px"><span style="background:#1D1B19;color:#EEE8DA;padding:15px 26px;border-radius:999px;font-size:15px;font-weight:600">See the menu</span><span style="background:#EEE8DA;border:1.5px solid #1D1B19;padding:14px 26px;border-radius:999px;font-size:15px;font-weight:600">Find us</span></div>
+</div>
+<div style="position:relative">
+<div style="aspect-ratio:4/5;border-radius:6px;background:url(assets/p-wall.jpg) center 30%/cover"></div>
+<div style="position:absolute;left:-28px;bottom:36px;background:#D8F23A;color:#1D3FB0;padding:14px 22px;font-weight:800;font-size:22px;letter-spacing:-.01em;box-shadow:0 0 40px rgba(216,242,58,.6)">ALL THINGS DELICIOUS</div>
+</div>
+</div>
+</div>
+<div style="padding:88px 56px;background:#EEE8DA">
+<div style="display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:36px">
+<h2 style="margin:0;font-size:56px;font-weight:700;letter-spacing:-.03em">Menu</h2>
+<div style="display:flex;gap:8px;font-size:14px;font-weight:500"><span style="background:#1D1B19;color:#EEE8DA;padding:9px 18px;border-radius:999px">Coffee</span><span style="padding:9px 18px;border-radius:999px;border:1.5px solid #CFC6B2">Not coffee</span><span style="padding:9px 18px;border-radius:999px;border:1.5px solid #CFC6B2">Bites</span></div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:2px solid #D6DE6A;border-left:2px solid #D6DE6A">
+<div style="padding:28px;border-right:2px solid #D6DE6A;border-bottom:2px solid #D6DE6A;display:flex;flex-direction:column;gap:56px"><div style="font:500 12px 'DM Mono',monospace;color:#7A7262">01</div><div><div style="display:flex;justify-content:space-between;font-size:22px;font-weight:600"><span>Coupé Latte</span><span>38k</span></div><div style="font-size:15px;color:#6E6656;margin-top:6px">House blend, steamed milk, a little caramel.</div></div></div>
+<div style="padding:28px;border-right:2px solid #D6DE6A;border-bottom:2px solid #D6DE6A;display:flex;flex-direction:column;gap:56px"><div style="font:500 12px 'DM Mono',monospace;color:#7A7262">02</div><div><div style="display:flex;justify-content:space-between;font-size:22px;font-weight:600"><span>Iced Aren Latte</span><span>35k</span></div><div style="font-size:15px;color:#6E6656;margin-top:6px">Palm sugar, double shot, over ice.</div></div></div>
+<div style="padding:28px;border-right:2px solid #D6DE6A;border-bottom:2px solid #D6DE6A;display:flex;flex-direction:column;gap:56px"><div style="font:500 12px 'DM Mono',monospace;color:#7A7262">03</div><div><div style="display:flex;justify-content:space-between;font-size:22px;font-weight:600"><span>Long Black</span><span>28k</span></div><div style="font-size:15px;color:#6E6656;margin-top:6px">Single origin, rotating weekly.</div></div></div>
+<div style="padding:28px;border-right:2px solid #D6DE6A;border-bottom:2px solid #D6DE6A;display:flex;flex-direction:column;gap:56px"><div style="font:500 12px 'DM Mono',monospace;color:#7A7262">04</div><div><div style="display:flex;justify-content:space-between;font-size:22px;font-weight:600"><span>Cold Brew Tonic</span><span>36k</span></div><div style="font-size:15px;color:#6E6656;margin-top:6px">Eighteen-hour brew, tonic, citrus peel.</div></div></div>
+<div style="padding:28px;border-right:2px solid #D6DE6A;border-bottom:2px solid #D6DE6A;display:flex;flex-direction:column;gap:56px"><div style="font:500 12px 'DM Mono',monospace;color:#7A7262">05</div><div><div style="display:flex;justify-content:space-between;font-size:22px;font-weight:600"><span>Flat White</span><span>34k</span></div><div style="font-size:15px;color:#6E6656;margin-top:6px">Short, strong, silky.</div></div></div>
+<div style="padding:28px;border-right:2px solid #D6DE6A;border-bottom:2px solid #D6DE6A;display:flex;flex-direction:column;gap:56px;background:#D8F23A"><div style="font:500 12px 'DM Mono',monospace;color:#1D1B19">SEASONAL</div><div><div style="display:flex;justify-content:space-between;font-size:22px;font-weight:600"><span>Pandan Cloud</span><span>40k</span></div><div style="font-size:15px;color:#3A3A20;margin-top:6px">Espresso under pandan cream.</div></div></div>
+</div>
+</div>
+<div style="padding:0 56px 88px;background:#EEE8DA">
+<div style="background:#1D1B19;color:#EEE8DA;border-radius:6px;display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center;padding:64px">
+<div style="display:flex;flex-direction:column;gap:20px"><div style="font:500 12px 'DM Mono',monospace;letter-spacing:.1em;color:#D8F23A">COUPÉ REWARDS</div><h2 style="margin:0;font-size:52px;line-height:1;font-weight:700;letter-spacing:-.03em">Every tenth cup<br>is on us.</h2><p style="margin:0;font-size:17px;line-height:1.5;color:#B9B2A2;max-width:380px">One stamp per drink. No app, no points maths — just show your card at the window.</p></div>
+<div style="width:400px;height:250px;border-radius:14px;background:#D8F23A;color:#1D1B19;padding:24px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;clip-path:polygon(0 0,62% 0,62% 6%,100% 6%,100% 100%,8% 100%,8% 94%,0 94%)">
+<div style="display:flex;justify-content:space-between;align-items:flex-start"><div style="width:96px;height:45px;background:#1D1B19;-webkit-mask:url(assets/logo-mask.png) left center/contain no-repeat;mask:url(assets/logo-mask.png) left center/contain no-repeat"></div><div style="font:500 10px 'DM Mono',monospace;text-align:right;margin-top:20px;line-height:1.4">MEMBER Nº 0247<br>SINCE 2026</div></div>
+<div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px">
+<span style="aspect-ratio:1;border-radius:50%;background:#1D1B19"></span><span style="aspect-ratio:1;border-radius:50%;background:#1D1B19"></span><span style="aspect-ratio:1;border-radius:50%;background:#1D1B19"></span><span style="aspect-ratio:1;border-radius:50%;background:#1D1B19"></span><span style="aspect-ratio:1;border-radius:50%;background:#1D1B19"></span><span style="aspect-ratio:1;border-radius:50%;background:#1D1B19"></span><span style="aspect-ratio:1;border-radius:50%;border:2px solid #1D1B19"></span><span style="aspect-ratio:1;border-radius:50%;border:2px solid #1D1B19"></span><span style="aspect-ratio:1;border-radius:50%;border:2px solid #1D1B19"></span><span style="aspect-ratio:1;border-radius:50%;border:2px dashed #1D1B19;display:grid;place-items:center;font-size:10px;font-weight:700">FREE</span>
+</div></div>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr;background:#EEE8DA;border-top:2px solid #D6DE6A">
+<div style="background:url(assets/p-front.jpg) center 60%/cover;min-height:440px"></div>
+<div style="padding:64px 56px;display:flex;flex-direction:column;gap:32px">
+<h2 style="margin:0;font-size:56px;font-weight:700;letter-spacing:-.03em">Visit</h2>
+<div style="display:grid;grid-template-columns:120px 1fr;row-gap:14px;font-size:17px"><span style="font:500 12px 'DM Mono',monospace;color:#7A7262;padding-top:4px">HOURS</span><span>Every day, 08:00 – 23:00</span><span style="font:500 12px 'DM Mono',monospace;color:#7A7262;padding-top:4px">ADDRESS</span><span>[Street address, city]</span><span style="font:500 12px 'DM Mono',monospace;color:#7A7262;padding-top:4px">INSIDE</span><span>Indoor seating, garden terrace, photobox</span></div>
+<span style="align-self:flex-start;background:#1D1B19;color:#EEE8DA;padding:15px 26px;border-radius:999px;font-size:15px;font-weight:600">Get directions</span>
+</div>
+</div>
+<div style="display:flex;justify-content:space-between;padding:22px 56px;background:#1D1B19;color:#EEE8DA;font:500 12px 'DM Mono',monospace;letter-spacing:.06em"><span>COUPÉ™ &amp; ©2026 ALL RIGHTS RESERVED.</span><span>INSTAGRAM · WHATSAPP</span></div>
+</div></div>
+
+<div class="dv-opt" id="1b"><div class="dv-olabel"><a class="dv-oid" href="#1b">1b</a>After Dark — the backlit sign at dusk, floating nav, mirror stamps</div>
+<div class="dv-card" style="width:1200px;background:#141311;color:#EDE6D8;border-color:#000">
+<div style="position:relative;height:720px;background:url(assets/p-sign.jpg) center 62%/cover">
+<div style="position:absolute;inset:0;background:linear-gradient(180deg,rgba(20,19,17,.15) 0%,rgba(20,19,17,0) 40%,rgba(20,19,17,.92) 100%)"></div>
+<div style="position:absolute;top:24px;left:50%;transform:translateX(-50%);display:flex;align-items:center;gap:32px;background:rgba(20,19,17,.72);backdrop-filter:blur(14px);border:1px solid rgba(237,230,216,.14);border-radius:999px;padding:10px 10px 10px 26px;font-size:14px;font-weight:500">
+<div style="width:68px;height:32px;background:#E39A4C;-webkit-mask:url(assets/logo-mask.png) left center/contain no-repeat;mask:url(assets/logo-mask.png) left center/contain no-repeat"></div><span>Menu</span><span>Rewards</span><span>Visit</span><span style="background:#EDE6D8;color:#141311;padding:9px 18px;border-radius:999px;font-weight:600">Open till 23:00</span>
+</div>
+<div style="position:absolute;left:64px;right:64px;bottom:56px;display:flex;justify-content:space-between;align-items:flex-end">
+<h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:104px;line-height:.92;letter-spacing:-.02em"><span style="text-decoration:line-through;text-decoration-thickness:3px">Not</span> every break<br><em>needs a reason.</em></h1>
+<div style="font:400 12px/1.6 'DM Mono',monospace;letter-spacing:.06em;text-align:right;color:#B9B0A0">COFFEE · PLATES · GARDEN<br>OPEN DAILY 08–23</div>
+</div>
+</div>
+<div style="padding:104px 64px;display:grid;grid-template-columns:320px 1fr;gap:80px">
+<div style="display:flex;flex-direction:column;gap:20px"><div style="font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#E39A4C">THE MENU</div><h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:64px;line-height:1">All things<br><em>delicious.</em></h2><p style="margin:0;font-size:16px;line-height:1.6;color:#9E978A">A short list, done carefully. Ask the bar what's on rotation.</p></div>
+<div style="display:grid;grid-template-columns:1fr 1fr;column-gap:56px">
+<div style="display:flex;flex-direction:column">
+<div style="font:400 11px 'DM Mono',monospace;letter-spacing:.1em;color:#7D766A;padding-bottom:14px;border-bottom:1px solid #37332D">COFFEE</div>
+<div style="display:flex;justify-content:space-between;padding:20px 0;border-bottom:1px solid #2A2723;font-size:19px"><span>Coupé Latte</span><span style="font-family:'DM Mono',monospace;font-size:15px;color:#B9B0A0">38</span></div>
+<div style="display:flex;justify-content:space-between;padding:20px 0;border-bottom:1px solid #2A2723;font-size:19px"><span>Iced Aren Latte</span><span style="font-family:'DM Mono',monospace;font-size:15px;color:#B9B0A0">35</span></div>
+<div style="display:flex;justify-content:space-between;padding:20px 0;border-bottom:1px solid #2A2723;font-size:19px"><span>Long Black</span><span style="font-family:'DM Mono',monospace;font-size:15px;color:#B9B0A0">28</span></div>
+<div style="display:flex;justify-content:space-between;padding:20px 0;border-bottom:1px solid #2A2723;font-size:19px"><span>Cold Brew Tonic</span><span style="font-family:'DM Mono',monospace;font-size:15px;color:#B9B0A0">36</span></div>
+</div>
+<div style="display:flex;flex-direction:column">
+<div style="font:400 11px 'DM Mono',monospace;letter-spacing:.1em;color:#7D766A;padding-bottom:14px;border-bottom:1px solid #37332D">PLATES</div>
+<div style="display:flex;justify-content:space-between;padding:20px 0;border-bottom:1px solid #2A2723;font-size:19px"><span>Butter Croissant</span><span style="font-family:'DM Mono',monospace;font-size:15px;color:#B9B0A0">30</span></div>
+<div style="display:flex;justify-content:space-between;padding:20px 0;border-bottom:1px solid #2A2723;font-size:19px"><span>Banana Bread</span><span style="font-family:'DM Mono',monospace;font-size:15px;color:#B9B0A0">32</span></div>
+<div style="display:flex;justify-content:space-between;padding:20px 0;border-bottom:1px solid #2A2723;font-size:19px"><span>Truffle Fries</span><span style="font-family:'DM Mono',monospace;font-size:15px;color:#B9B0A0">45</span></div>
+<div style="display:flex;justify-content:space-between;padding:20px 0;border-bottom:1px solid #2A2723;font-size:19px"><span>Nasi Goreng Coupé</span><span style="font-family:'DM Mono',monospace;font-size:15px;color:#B9B0A0">58</span></div>
+</div>
+</div>
+</div>
+<div style="padding:0 64px 104px">
+<div style="background:#1C1B18;border:1px solid #2A2723;border-radius:8px;padding:72px;display:grid;grid-template-columns:auto 1fr;gap:80px;align-items:center">
+<div style="filter:drop-shadow(0 30px 50px rgba(0,0,0,.6))"><div style="width:420px;height:264px;border-radius:16px;background:#0D0C0B;border:1px solid #2E2B26;padding:26px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden">
+<div style="position:absolute;right:-60px;top:-80px;width:260px;height:260px;border-radius:50%;background:radial-gradient(circle,rgba(227,154,76,.28),transparent 65%)"></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative"><div style="filter:drop-shadow(0 0 6px #E39A4C) drop-shadow(0 0 16px rgba(227,154,76,.7))"><div style="width:104px;height:49px;background:#1A1714;-webkit-mask:url(assets/logo-mask.png) left center/contain no-repeat;mask:url(assets/logo-mask.png) left center/contain no-repeat"></div></div><div style="font:400 10px/1.5 'DM Mono',monospace;color:#8E877A;text-align:right;letter-spacing:.06em">REWARDS<br>Nº 0247</div></div>
+<div style="display:flex;gap:9px;position:relative">
+<span style="width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#b8bab8 14%,#3b3c3b 50%,#0b0b0b 78%);box-shadow:0 0 0 2px #000,0 3px 6px rgba(0,0,0,.6)"></span><span style="width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#b8bab8 14%,#3b3c3b 50%,#0b0b0b 78%);box-shadow:0 0 0 2px #000,0 3px 6px rgba(0,0,0,.6)"></span><span style="width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#b8bab8 14%,#3b3c3b 50%,#0b0b0b 78%);box-shadow:0 0 0 2px #000,0 3px 6px rgba(0,0,0,.6)"></span><span style="width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#b8bab8 14%,#3b3c3b 50%,#0b0b0b 78%);box-shadow:0 0 0 2px #000,0 3px 6px rgba(0,0,0,.6)"></span><span style="width:30px;height:30px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff 0,#b8bab8 14%,#3b3c3b 50%,#0b0b0b 78%);box-shadow:0 0 0 2px #000,0 3px 6px rgba(0,0,0,.6)"></span><span style="width:30px;height:30px;border-radius:50%;border:1px solid #3A3630;box-sizing:border-box"></span><span style="width:30px;height:30px;border-radius:50%;border:1px solid #3A3630;box-sizing:border-box"></span><span style="width:30px;height:30px;border-radius:50%;border:1px solid #3A3630;box-sizing:border-box"></span><span style="width:30px;height:30px;border-radius:50%;border:1px solid #3A3630;box-sizing:border-box"></span><span style="width:30px;height:30px;border-radius:50%;border:1px solid #E39A4C;box-sizing:border-box;box-shadow:0 0 10px rgba(227,154,76,.5)"></span>
+</div>
+<div style="display:flex;justify-content:space-between;font:400 11px 'DM Mono',monospace;color:#8E877A;letter-spacing:.06em;position:relative"><span>5 OF 10</span><span>NEXT ONE'S CLOSER</span></div>
+</div></div>
+<div style="display:flex;flex-direction:column;gap:20px"><div style="font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#E39A4C">REWARDS</div><h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:60px;line-height:1">Ten cups.<br><em>One on us.</em></h2><p style="margin:0;font-size:16px;line-height:1.6;color:#9E978A;max-width:360px">Each stamp is one of the mirrors on our wall. Fill the row and the tenth drink is yours.</p><span style="align-self:flex-start;border:1px solid #EDE6D8;padding:13px 24px;border-radius:999px;font-size:14px;font-weight:500;margin-top:8px">Get your card</span></div>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:1.2fr 1fr;border-top:1px solid #2A2723">
+<div style="padding:80px 64px;display:flex;flex-direction:column;gap:40px">
+<div style="font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#E39A4C">VISIT</div>
+<h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:60px;line-height:1">Come for one.<br><em>Stay for three.</em></h2>
+<div style="display:grid;grid-template-columns:1fr 1fr;gap:32px;font-size:16px;line-height:1.6;color:#C9C1B2"><div><div style="font:400 11px 'DM Mono',monospace;letter-spacing:.1em;color:#7D766A;margin-bottom:8px">HOURS</div>Mon – Sun<br>08:00 – 23:00</div><div><div style="font:400 11px 'DM Mono',monospace;letter-spacing:.1em;color:#7D766A;margin-bottom:8px">ADDRESS</div>[Street address]<br>[City]</div></div>
+</div>
+<div style="background:url(assets/p-front.jpg) center 55%/cover;min-height:460px"></div>
+</div>
+<div style="display:flex;justify-content:space-between;padding:22px 64px;border-top:1px solid #2A2723;font:400 11px 'DM Mono',monospace;letter-spacing:.08em;color:#7D766A"><span>COUPÉ™ &amp; ©2026 ALL RIGHTS RESERVED.</span><span>INSTAGRAM · WHATSAPP</span></div>
+</div></div>
+
+<div class="dv-opt" id="1c"><div class="dv-olabel"><a class="dv-oid" href="#1c">1c</a>Walnut &amp; Steel — editorial, fixed walnut rail, brushed-steel card</div>
+<div class="dv-card" style="width:1200px;background:#F3F0EA;color:#1D1B19;display:grid;grid-template-columns:240px 1fr">
+<div style="background:#4E3220;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),linear-gradient(180deg,#5A3A25,#43291A);color:#EDE3D2;padding:36px 32px;display:flex;flex-direction:column;justify-content:space-between">
+<div style="display:flex;flex-direction:column;gap:56px">
+<div style="width:120px;height:56px;background:#EDE3D2;-webkit-mask:url(assets/logo-mask.png) left center/contain no-repeat;mask:url(assets/logo-mask.png) left center/contain no-repeat"></div>
+<div style="display:flex;flex-direction:column;gap:18px;font-size:16px">
+<div style="display:flex;gap:14px;align-items:baseline;color:#fff"><span style="font:400 11px 'DM Mono',monospace;color:#C9B497">01</span>Home</div>
+<div style="display:flex;gap:14px;align-items:baseline;opacity:.75"><span style="font:400 11px 'DM Mono',monospace;color:#C9B497">02</span>Menu</div>
+<div style="display:flex;gap:14px;align-items:baseline;opacity:.75"><span style="font:400 11px 'DM Mono',monospace;color:#C9B497">03</span>Rewards</div>
+<div style="display:flex;gap:14px;align-items:baseline;opacity:.75"><span style="font:400 11px 'DM Mono',monospace;color:#C9B497">04</span>Visit</div>
+</div>
+</div>
+<div style="font:400 11px/1.7 'DM Mono',monospace;letter-spacing:.06em;color:#D8C7AC">OPEN DAILY<br>08:00 – 23:00<br><br>COUPÉ™ ©2026</div>
+</div>
+<div>
+<div style="display:grid;grid-template-columns:1fr 380px;min-height:640px;border-bottom:1px solid #DDD6C9">
+<div style="padding:72px 56px;display:flex;flex-direction:column;justify-content:space-between">
+<div style="font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172">Nº 01 — HOME</div>
+<div style="display:flex;flex-direction:column;gap:28px">
+<h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:112px;line-height:.9;letter-spacing:-.025em">A place<br><em>between</em><br>things.</h1>
+<p style="margin:0;font-size:18px;line-height:1.55;max-width:400px;color:#4A443B;text-wrap:pretty">Somewhere between home and work, between plans. Good coffee, quiet light, no rush.</p>
+</div>
+</div>
+<div style="background:url(assets/p-plinth.jpg) center 70%/cover"></div>
+</div>
+<div style="padding:80px 56px;border-bottom:1px solid #DDD6C9">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:40px"><h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:64px">Menu</h2><div style="font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172">Nº 02 — PRICES IN IDR ×1000</div></div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px">
+<div><div style="font:400 11px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172;padding-bottom:12px;border-bottom:1.5px solid #1D1B19">ESPRESSO</div><div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #DDD6C9;font-size:17px"><span>Coupé Latte</span><span style="font-family:'DM Mono',monospace;font-size:14px">38</span></div><div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #DDD6C9;font-size:17px"><span>Flat White</span><span style="font-family:'DM Mono',monospace;font-size:14px">34</span></div><div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #DDD6C9;font-size:17px"><span>Long Black</span><span style="font-family:'DM Mono',monospace;font-size:14px">28</span></div></div>
+<div><div style="font:400 11px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172;padding-bottom:12px;border-bottom:1.5px solid #1D1B19">COLD</div><div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #DDD6C9;font-size:17px"><span>Iced Aren Latte</span><span style="font-family:'DM Mono',monospace;font-size:14px">35</span></div><div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #DDD6C9;font-size:17px"><span>Cold Brew Tonic</span><span style="font-family:'DM Mono',monospace;font-size:14px">36</span></div><div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #DDD6C9;font-size:17px"><span>Matcha Cloud</span><span style="font-family:'DM Mono',monospace;font-size:14px">40</span></div></div>
+<div><div style="font:400 11px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172;padding-bottom:12px;border-bottom:1.5px solid #1D1B19">PLATES</div><div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #DDD6C9;font-size:17px"><span>Butter Croissant</span><span style="font-family:'DM Mono',monospace;font-size:14px">30</span></div><div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #DDD6C9;font-size:17px"><span>Banana Bread</span><span style="font-family:'DM Mono',monospace;font-size:14px">32</span></div><div style="display:flex;justify-content:space-between;padding:14px 0;border-bottom:1px solid #DDD6C9;font-size:17px"><span>Truffle Fries</span><span style="font-family:'DM Mono',monospace;font-size:14px">45</span></div></div>
+</div>
+</div>
+<div style="padding:80px 56px;display:grid;grid-template-columns:1fr auto;gap:56px;align-items:center;border-bottom:1px solid #DDD6C9">
+<div style="display:flex;flex-direction:column;gap:20px"><div style="font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172">Nº 03 — REWARDS</div><h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:64px;line-height:.95">The regulars'<br><em>card.</em></h2><p style="margin:0;font-size:17px;line-height:1.55;color:#4A443B;max-width:340px">A stamp for every visit. Ten stamps, one drink on the house.</p></div>
+<div style="width:420px;height:264px;border-radius:12px;background:linear-gradient(135deg,#E6E7E6 0%,#B9BBBB 38%,#DADBDA 55%,#A9ABAB 100%);background-blend-mode:normal;box-shadow:0 1px 0 #fff inset,0 24px 40px -16px rgba(40,30,20,.45);padding:26px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden">
+<div style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 1px,transparent 1px 3px);mix-blend-mode:overlay"></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative"><div style="width:100px;height:47px;background:#4E3220;-webkit-mask:url(assets/logo-mask.png) left center/contain no-repeat;mask:url(assets/logo-mask.png) left center/contain no-repeat"></div><div style="font:400 10px/1.5 'DM Mono',monospace;letter-spacing:.06em;color:#3A3631;text-align:right">THE REGULARS<br>Nº 0247</div></div>
+<div style="display:grid;grid-template-columns:repeat(10,1fr);gap:6px;position:relative">
+<span style="aspect-ratio:1;border-radius:50%;background:#4E3220"></span><span style="aspect-ratio:1;border-radius:50%;background:#4E3220"></span><span style="aspect-ratio:1;border-radius:50%;background:#4E3220"></span><span style="aspect-ratio:1;border-radius:50%;background:#4E3220"></span><span style="aspect-ratio:1;border-radius:50%;background:#4E3220"></span><span style="aspect-ratio:1;border-radius:50%;background:#4E3220"></span><span style="aspect-ratio:1;border-radius:50%;background:#4E3220"></span><span style="aspect-ratio:1;border-radius:50%;border:1.5px solid #6E6A64;box-sizing:border-box"></span><span style="aspect-ratio:1;border-radius:50%;border:1.5px solid #6E6A64;box-sizing:border-box"></span><span style="aspect-ratio:1;border-radius:50%;border:1.5px solid #4E3220;background:#D8F23A;box-sizing:border-box"></span>
+</div>
+<div style="display:flex;justify-content:space-between;font:400 11px 'DM Mono',monospace;letter-spacing:.06em;color:#3A3631;position:relative"><span>7 / 10</span><span>COUPÉ™ ©2026</span></div>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:1fr 1fr">
+<div style="padding:80px 56px;display:flex;flex-direction:column;gap:32px"><div style="font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172">Nº 04 — VISIT</div><h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:64px;line-height:.95">Find the<br><em>ferns.</em></h2>
+<div style="display:flex;flex-direction:column;font-size:16px">
+<div style="display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid #DDD6C9"><span style="color:#8A8172">Mon – Fri</span><span>08:00 – 23:00</span></div>
+<div style="display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid #DDD6C9"><span style="color:#8A8172">Sat – Sun</span><span>07:00 – 24:00</span></div>
+<div style="display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid #DDD6C9;border-bottom:1px solid #DDD6C9"><span style="color:#8A8172">Address</span><span>[Street address, city]</span></div>
+</div></div>
+<div style="background:url(assets/p-front.jpg) center 60%/cover;min-height:480px"></div>
+</div>
+</div>
+</div></div>
+
+</div>
+<p class="dv-next">Try next: "go with <a class="dv-oid" href="#1a">1a</a> but use the serif from <a class="dv-oid" href="#1b">1b</a>" · "do the mobile version of <a class="dv-oid" href="#1c">1c</a>" · "explore 3 more loyalty card designs"</p>
+</section>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+class Component extends DCLogic {
+  state = { m: null };
+  renderVals() {
+    const set = m => () => this.setState({ m });
+    return {
+      modalA: this.state.m === 'a', modalB: this.state.m === 'b', modalC: this.state.m === 'c',
+      openA: set('a'), openB: set('b'), openC: set('c'),
+      closeA: set(null), closeB: set(null), closeC: set(null)
+    };
+  }
+}
+</script>
+</body>
+</html>

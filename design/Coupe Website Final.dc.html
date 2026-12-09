@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet><script src="./image-slot.js"></script><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&amp;family=DM+Mono:wght@400;500&amp;family=Instrument+Serif:ital@0;1&amp;display=swap" rel="stylesheet"><style>body{margin:0;background:#F3F0EA;font-family:'Bricolage Grotesque',system-ui,sans-serif;-webkit-font-smoothing:antialiased;color:#1D1B19}a{color:inherit;text-decoration:none}a:hover{color:#A8642B}html{scroll-behavior:smooth}</style></helmet>
+<div style="display:grid;grid-template-columns:240px minmax(0,1fr);min-height:100vh">
+<aside style="position:sticky;top:0;height:100vh;box-sizing:border-box;background:#4E3220;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),linear-gradient(180deg,#5A3A25,#43291A);color:#EDE3D2;padding:36px 32px;display:flex;flex-direction:column;justify-content:space-between">
+<div style="display:flex;flex-direction:column;gap:56px">
+<a href="#home" style="display:block;width:120px;height:56px;background:#EDE3D2;-webkit-mask:url(assets/logo-mask.png) left center/contain no-repeat;mask:url(assets/logo-mask.png) left center/contain no-repeat"></a>
+<nav style="display:flex;flex-direction:column;gap:18px;font-size:16px">
+<a href="#home" style="display:flex;gap:14px;align-items:baseline;color:#fff"><span style="font:400 11px 'DM Mono',monospace;color:#C9B497">01</span>Home</a>
+<a href="#menu" style="display:flex;gap:14px;align-items:baseline;color:#EDE3D2"><span style="font:400 11px 'DM Mono',monospace;color:#C9B497">02</span>Menu</a>
+<a href="#membership" style="display:flex;gap:14px;align-items:baseline;color:#EDE3D2"><span style="font:400 11px 'DM Mono',monospace;color:#C9B497">03</span>Membership</a>
+<a href="#visit" style="display:flex;gap:14px;align-items:baseline;color:#EDE3D2"><span style="font:400 11px 'DM Mono',monospace;color:#C9B497">04</span>Visit</a>
+</nav>
+</div>
+<div style="display:flex;flex-direction:column;gap:20px">
+<span onClick="{{ openModal }}" style="cursor:pointer;align-self:flex-start;border:1px solid #C9B497;color:#EDE3D2;padding:10px 16px;border-radius:999px;font-size:13px;font-weight:500">Become a member</span>
+<div style="font:400 11px/1.7 'DM Mono',monospace;letter-spacing:.06em;color:#D8C7AC">OPEN DAILY<br>08:00 – 23:00</div>
+</div>
+</aside>
+<main>
+<section id="home" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.7fr);min-height:680px;border-bottom:1px solid #DDD6C9">
+<div style="padding:72px 56px;display:flex;flex-direction:column;justify-content:space-between;gap:48px">
+<div style="font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172">Nº 01 — HOME</div>
+<div style="display:flex;flex-direction:column;gap:28px">
+<h1 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(64px,8.5vw,112px);line-height:.9;letter-spacing:-.025em">A place<br><em>between</em><br>things.</h1>
+<p style="margin:0;font-size:18px;line-height:1.55;max-width:400px;color:#4A443B;text-wrap:pretty">Somewhere between home and work, between plans. Good coffee, quiet light, no rush.</p>
+<div style="display:flex;gap:12px"><a href="#menu" style="background:#1D1B19;color:#F3F0EA;padding:15px 26px;border-radius:999px;font-size:15px;font-weight:600">See the menu</a><a href="#visit" style="border:1.5px solid #1D1B19;padding:14px 26px;border-radius:999px;font-size:15px;font-weight:600">Find us</a></div>
+</div>
+</div>
+<div style="background:url(assets/p-plinth.jpg) center 70%/cover;min-height:480px"></div>
+</section>
+
+<section id="menu" style="padding:88px 56px;border-bottom:1px solid #DDD6C9">
+<div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px"><div style="font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172">Nº 02 — MENU</div><div style="font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172">PRICES IN IDR ×1000</div></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-end;flex-wrap:wrap;gap:20px;margin-bottom:48px;border-bottom:1.5px solid #1D1B19;padding-bottom:20px">
+<h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:88px;line-height:1">{{ catTitle }}</h2>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<sc-for list="{{ tabs }}" as="t" hint-placeholder-count="4">
+<span onClick="{{ t.select }}" style="cursor:pointer;font:400 12px 'DM Mono',monospace;letter-spacing:.1em;padding:10px 16px;border-radius:999px;border:1px solid {{ t.border }};background:{{ t.bg }};color:{{ t.fg }}">{{ t.label }}</span>
+</sc-for>
+</div>
+</div>
+<p style="margin:0 0 40px;font-size:17px;line-height:1.55;color:#4A443B;max-width:520px">{{ catNote }}</p>
+<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:40px 32px">
+<sc-for list="{{ items }}" as="item" hint-placeholder-count="3">
+<div style="display:flex;flex-direction:column;gap:16px">
+<div style="aspect-ratio:3/4;background:#E8E3DA;position:relative"><image-slot id="{{ item.slot }}" shape="rect" placeholder="{{ item.ph }}"></image-slot>
+<sc-if value="{{ item.tag }}" hint-placeholder-val="{{ false }}"><span style="position:absolute;top:14px;left:14px;background:#D8F23A;color:#1D1B19;font:500 10px 'DM Mono',monospace;letter-spacing:.1em;padding:5px 9px;pointer-events:none">{{ item.tag }}</span></sc-if>
+</div>
+<div style="display:flex;justify-content:space-between;align-items:baseline;gap:12px"><span style="font-family:'Instrument Serif',serif;font-size:32px;line-height:1.05">{{ item.name }}</span><span style="font-family:'DM Mono',monospace;font-size:14px">{{ item.price }}</span></div>
+<div style="font-size:15px;line-height:1.5;color:#4A443B;text-wrap:pretty">{{ item.desc }}</div>
+</div>
+</sc-for>
+</div>
+</section>
+
+<section id="membership" style="border-bottom:1px solid #DDD6C9">
+<div style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+<div style="background:#4E3220;background-image:repeating-linear-gradient(90deg,rgba(0,0,0,.08) 0 2px,transparent 2px 9px),linear-gradient(180deg,#5A3A25,#43291A);color:#EDE3D2;padding:72px 56px;display:flex;flex-direction:column;justify-content:space-between;gap:56px;min-height:560px">
+<div style="font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#D8C7AC">Nº 03 — MEMBERSHIP</div>
+<div style="display:flex;flex-direction:column;gap:24px"><h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:clamp(56px,7vw,96px);line-height:.92">Join the<br><em>regulars.</em></h2><p style="margin:0;font-size:17px;line-height:1.55;max-width:400px;color:#E2D5C0">For the ones who keep coming back. A stamp for every visit, early invites, and a few things we only share with members.</p><span onClick="{{ openModal }}" style="cursor:pointer;align-self:flex-start;background:#EDE3D2;color:#4E3220;padding:15px 28px;border-radius:999px;font-size:15px;font-weight:600">Become a member</span></div>
+</div>
+<div style="background:#E8E3DA;display:flex;align-items:center;justify-content:center;padding:56px">
+<div style="width:100%;max-width:420px;aspect-ratio:420/264;border-radius:12px;background:linear-gradient(135deg,#E6E7E6 0%,#B9BBBB 38%,#DADBDA 55%,#A9ABAB 100%);box-shadow:0 1px 0 #fff inset,0 30px 50px -18px rgba(40,30,20,.5);padding:26px;box-sizing:border-box;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden;transform:rotate(-4deg)">
+<div style="position:absolute;inset:0;background:repeating-linear-gradient(90deg,rgba(255,255,255,.18) 0 1px,transparent 1px 3px);mix-blend-mode:overlay"></div>
+<div style="display:flex;justify-content:space-between;align-items:flex-start;position:relative"><div style="width:100px;height:47px;background:#4E3220;-webkit-mask:url(assets/logo-mask.png) left center/contain no-repeat;mask:url(assets/logo-mask.png) left center/contain no-repeat"></div><div style="font:400 10px/1.5 'DM Mono',monospace;letter-spacing:.06em;color:#3A3631;text-align:right">THE REGULARS<br>Nº 0247</div></div>
+<div style="display:grid;grid-template-columns:repeat(10,1fr);gap:6px;position:relative">
+<span style="aspect-ratio:1;border-radius:50%;background:#4E3220"></span><span style="aspect-ratio:1;border-radius:50%;background:#4E3220"></span><span style="aspect-ratio:1;border-radius:50%;background:#4E3220"></span><span style="aspect-ratio:1;border-radius:50%;background:#4E3220"></span><span style="aspect-ratio:1;border-radius:50%;background:#4E3220"></span><span style="aspect-ratio:1;border-radius:50%;background:#4E3220"></span><span style="aspect-ratio:1;border-radius:50%;background:#4E3220"></span><span style="aspect-ratio:1;border-radius:50%;border:1.5px solid #6E6A64;box-sizing:border-box"></span><span style="aspect-ratio:1;border-radius:50%;border:1.5px solid #6E6A64;box-sizing:border-box"></span><span style="aspect-ratio:1;border-radius:50%;border:1.5px solid #4E3220;background:#D8F23A;box-sizing:border-box"></span>
+</div>
+<div style="display:flex;justify-content:space-between;font:400 11px 'DM Mono',monospace;letter-spacing:.06em;color:#3A3631;position:relative"><span>7 / 10</span><span>COUPÉ™ ©2026</span></div>
+</div>
+</div>
+</div>
+<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:40px;padding:56px">
+<div style="display:flex;flex-direction:column;gap:10px;border-top:1.5px solid #1D1B19;padding-top:18px"><span style="font:400 11px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172">01 — STAMPS</span><span style="font-family:'Instrument Serif',serif;font-size:30px;line-height:1.05">Tenth cup on us</span><span style="font-size:15px;line-height:1.5;color:#4A443B">One stamp per drink. Fill the row, the next one's free.</span></div>
+<div style="display:flex;flex-direction:column;gap:10px;border-top:1.5px solid #1D1B19;padding-top:18px"><span style="font:400 11px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172">02 — FIRST LOOK</span><span style="font-family:'Instrument Serif',serif;font-size:30px;line-height:1.05">Early invites</span><span style="font-size:15px;line-height:1.5;color:#4A443B">Cuppings, new menus and events — members hear first.</span></div>
+<div style="display:flex;flex-direction:column;gap:10px;border-top:1.5px solid #1D1B19;padding-top:18px"><span style="font:400 11px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172">03 — ON THE HOUSE</span><span style="font-family:'Instrument Serif',serif;font-size:30px;line-height:1.05">A birthday drink</span><span style="font-size:15px;line-height:1.5;color:#4A443B">Any drink, any size, the week of your birthday.</span></div>
+</div>
+</section>
+
+<section id="visit" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)">
+<div style="padding:80px 56px;display:flex;flex-direction:column;gap:32px"><div style="font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172">Nº 04 — VISIT</div><h2 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:72px;line-height:.95">Find the<br><em>ferns.</em></h2>
+<div style="display:flex;flex-direction:column;font-size:16px">
+<div style="display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid #DDD6C9"><span style="color:#8A8172">Mon – Fri</span><span>08:00 – 23:00</span></div>
+<div style="display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid #DDD6C9"><span style="color:#8A8172">Sat – Sun</span><span>07:00 – 24:00</span></div>
+<div style="display:flex;justify-content:space-between;padding:14px 0;border-top:1px solid #DDD6C9;border-bottom:1px solid #DDD6C9"><span style="color:#8A8172">Address</span><span>[Street address, city]</span></div>
+</div>
+<span style="align-self:flex-start;background:#1D1B19;color:#F3F0EA;padding:15px 26px;border-radius:999px;font-size:15px;font-weight:600">Get directions</span>
+</div>
+<div style="background:url(assets/p-front.jpg) center 60%/cover;min-height:520px"></div>
+</section>
+<footer style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;padding:22px 56px;background:#1D1B19;color:#D8C7AC;font:400 11px 'DM Mono',monospace;letter-spacing:.08em"><span>COUPÉ™ &amp; ©2026 ALL RIGHTS RESERVED.</span><span>INSTAGRAM · WHATSAPP</span></footer>
+</main>
+</div>
+
+<sc-if value="{{ modal }}" hint-placeholder-val="{{ false }}">
+<div onClick="{{ closeModal }}" style="position:fixed;inset:0;z-index:50;background:rgba(40,28,18,.55);display:flex;align-items:center;justify-content:center;padding:24px">
+<div onClick="{{ stop }}" style="position:relative;width:100%;max-width:600px;background:#F3F0EA;border-radius:6px;padding:52px;box-sizing:border-box;display:flex;flex-direction:column;gap:18px">
+<span onClick="{{ closeModal }}" style="cursor:pointer;position:absolute;top:16px;right:22px;font-size:24px;color:#8A8172">×</span>
+<div style="font:400 12px 'DM Mono',monospace;letter-spacing:.1em;color:#8A8172">{{ modalEyebrow }}</div>
+<h3 style="margin:0;font-family:'Instrument Serif',serif;font-weight:400;font-size:52px;line-height:.95">{{ modalTitle }}</h3>
+<p style="margin:0;font-size:16px;line-height:1.55;color:#4A443B">{{ modalBody }}</p>
+<sc-if value="{{ showForm }}" hint-placeholder-val="{{ true }}">
+<div style="display:flex;flex-direction:column;margin-top:4px">
+<input placeholder="Name" style="font:inherit;font-size:15px;padding:14px 0;border:0;border-top:1px solid #DDD6C9;background:transparent;outline:none;color:#1D1B19"></input>
+<input placeholder="Email or WhatsApp" style="font:inherit;font-size:15px;padding:14px 0;border:0;border-top:1px solid #DDD6C9;border-bottom:1px solid #DDD6C9;background:transparent;outline:none;color:#1D1B19"></input>
+</div>
+<span onClick="{{ submit }}" style="cursor:pointer;align-self:flex-start;background:#4E3220;color:#EDE3D2;padding:15px 28px;border-radius:999px;font-size:15px;font-weight:600;margin-top:6px">Notify me</span>
+</sc-if>
+</div>
+</div>
+</sc-if>
+</x-dc>
+<script type="text/x-dc" data-dc-script>
+const MENU = {
+  classic: { title: 'Classic', note: 'The everyday cups. Our house blend, done carefully.', items: [
+    ['Black', '28', 'A clean, bold brew. Nutty, sweet, crisp.'],
+    ['White', '35', 'Espresso with silky milk and a chocolate finish.'],
+    ['Flat White', '34', 'Short, strong, silky.']] },
+  signature: { title: 'Signature', note: 'Only at Coupé. Ask the bar what’s seasonal.', items: [
+    ['Coupé Latte', '38', 'House blend, steamed milk, a little caramel.', 'HOUSE'],
+    ['Iced Aren Latte', '35', 'Palm sugar, double shot, over ice.'],
+    ['Pandan Cloud', '40', 'Espresso under pandan cream.', 'SEASONAL']] },
+  notcoffee: { title: 'Not coffee', note: 'For the afternoon, or the friend who doesn’t.', items: [
+    ['Matcha Latte', '38', 'Ceremonial-grade matcha, oat or dairy.'],
+    ['Chocolate', '35', 'Dark cocoa, steamed milk.'],
+    ['Lychee Tea', '30', 'Black tea, lychee, over ice.']] },
+  plates: { title: 'Plates', note: 'Small and big. Kitchen open till 22:00.', items: [
+    ['Butter Croissant', '30', 'Baked every morning.'],
+    ['Truffle Fries', '45', 'Parmesan, truffle oil, aioli.'],
+    ['Nasi Goreng Coupé', '58', 'Fried rice, fried egg, kerupuk.']] }
+};
+const ORDER = ['classic', 'signature', 'notcoffee', 'plates'];
+
+class Component extends DCLogic {
+  state = { cat: 'classic', modal: false, sent: false };
+  renderVals() {
+    const { cat, modal, sent } = this.state;
+    const c = MENU[cat];
+    return {
+      catTitle: c.title,
+      catNote: c.note,
+      tabs: ORDER.map(k => {
+        const on = k === cat;
+        return { label: MENU[k].title.toUpperCase(), select: () => this.setState({ cat: k }),
+          bg: on ? '#1D1B19' : 'transparent', fg: on ? '#F3F0EA' : '#4A443B', border: on ? '#1D1B19' : '#CFC6B2' };
+      }),
+      items: c.items.map(([name, price, desc, tag], i) => ({
+        name, price, desc, tag: tag || '', slot: 'menu-' + cat + '-' + i, ph: name + ' photo'
+      })),
+      modal,
+      showForm: !sent,
+      modalEyebrow: sent ? 'YOU’RE ON THE LIST' : 'COMING SOON',
+      modalTitle: sent ? 'See you soon.' : 'Worth the wait.',
+      modalBody: sent ? 'We’ll message you the moment membership opens.' : 'The membership program is almost ready. Leave your details and you’ll hear first.',
+      openModal: () => this.setState({ modal: true, sent: false }),
+      closeModal: () => this.setState({ modal: false }),
+      stop: e => e.stopPropagation(),
+      submit: () => this.setState({ sent: true })
+    };
+  }
+}
+</script>
+</body>
+</html>
