@@ -11,7 +11,7 @@ export function MenuSection() {
   return (
     <section id="menu" className="scroll-mt-16 border-b border-rule px-6 py-16 md:px-14 md:py-[88px] lg:scroll-mt-0">
       <div className="label mb-3 flex items-baseline justify-between gap-4 text-xs">
-        <div>Nº 02 — MENU</div>
+        <div>MENU</div>
         <div>PRICES IN IDR ×1000</div>
       </div>
 

@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* Design tokens — taken from design/Coupe Website Final.dc.html */
+/* Design tokens */
 @theme inline {
   --color-paper: #f3f0ea;
   --color-ink: #1d1b19;
@@ -28,6 +28,13 @@
 
 html {
   scroll-behavior: smooth;
+  /* Keeps the page from shifting sideways when the membership dialog locks scrolling. */
+  scrollbar-gutter: stable;
+}
+
+/* Lenis drives the smoothing; native smooth scrolling would fight it. */
+html.lenis-smooth {
+  scroll-behavior: auto !important;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -42,8 +49,11 @@ body {
   font-family: var(--font-sans);
 }
 
-a:hover {
-  color: var(--color-caramel);
+/* In the base layer so a link's own hover:text-* utility can override it. */
+@layer base {
+  a:hover {
+    color: var(--color-caramel);
+  }
 }
 
 /* Brushed walnut panel (sidebar, membership block, mobile menu). */

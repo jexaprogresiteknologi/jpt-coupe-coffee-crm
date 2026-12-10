@@ -2,6 +2,20 @@ services:
   web:
     build: .
     restart: unless-stopped
+    env_file:
+      - path: .env
+        required: false
     ports:
       # Bound to localhost; put your reverse proxy (Caddy/nginx) in front for HTTPS.
-      - "127.0.0.1:3000:3000"
+      - "127.0.0.1:3100:3000"
+
+  # Cloudflare Tunnel: publishes the site without opening any port on the server.
+  # Start with: docker compose --profile tunnel up -d --build   (needs .env.tunnel)
+  cloudflared:
+    image: cloudflare/cloudflared:latest
+    profiles: ["tunnel"]
+    restart: unless-stopped
+    command: tunnel --no-autoupdate run
+    env_file: .env.tunnel # contains TUNNEL_TOKEN=...
+    depends_on:
+      - web

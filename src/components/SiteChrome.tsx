@@ -1,8 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MemberButton } from "./MembershipModal";
-import { nav, site, type SectionId } from "@/lib/site";
+import { nav, type SectionId } from "@/lib/site";
 
 /** Highlights the nav entry for whichever section is crossing the middle of the viewport. */
 function useActiveSection(): SectionId {
@@ -41,10 +40,13 @@ function NavLinks({
   active,
   onNavigate,
   className,
+  reveal,
 }: {
   active: SectionId;
   onNavigate?: () => void;
   className: string;
+  /** Mobile menu only: fades the links in one after another as the menu opens. */
+  reveal?: boolean;
 }) {
   return (
     <nav aria-label="Primary" className={className}>
@@ -54,11 +56,19 @@ function NavLinks({
           href={`#${id}`}
           onClick={onNavigate}
           aria-current={active === id ? "location" : undefined}
-          className={`flex items-baseline gap-3.5 hover:text-white ${
+          style={reveal === undefined ? undefined : { transitionDelay: reveal ? `${100 + i * 50}ms` : "0ms" }}
+          className={`flex hover:text-white ${
             active === id ? "text-white" : "text-cream"
+          } ${
+            reveal === undefined
+              ? ""
+              : `transition-[opacity,translate] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:translate-y-0 ${
+                  reveal
+                    ? "translate-y-0 opacity-100 duration-[360ms]"
+                    : "translate-y-3 opacity-0 duration-150"
+                }`
           }`}
         >
-          <span className="font-mono text-[11px] text-sand">{String(i + 1).padStart(2, "0")}</span>
           {label}
         </a>
       ))}
@@ -66,30 +76,14 @@ function NavLinks({
   );
 }
 
-function Hours() {
-  return (
-    <div className="font-mono text-[11px] leading-[1.7] tracking-[0.06em] text-sand-soft">
-      {site.hoursShort[0]}
-      <br />
-      {site.hoursShort[1]}
-    </div>
-  );
-}
-
 /** Desktop (lg+): fixed walnut rail on the left. */
 export function Sidebar() {
   const active = useActiveSection();
   return (
-    <aside className="walnut sticky top-0 hidden h-screen flex-col justify-between px-8 py-9 text-cream lg:flex">
+    <aside className="walnut sticky top-0 hidden h-screen flex-col px-8 py-9 text-cream lg:flex">
       <div className="flex flex-col gap-14">
         <Logo className="h-14 w-[120px]" />
         <NavLinks active={active} className="flex flex-col gap-[18px] text-base" />
-      </div>
-      <div className="flex flex-col gap-5">
-        <MemberButton className="self-start rounded-full border border-sand px-4 py-2.5 text-[13px] font-medium text-cream hover:border-white hover:text-white">
-          Become a member
-        </MemberButton>
-        <Hours />
       </div>
     </aside>
   );
@@ -123,35 +117,40 @@ export function MobileBar() {
         className="-mr-3 grid size-11 cursor-pointer place-items-center"
       >
         <svg width="22" height="22" viewBox="0 0 22 22" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" aria-hidden="true">
-          {open ? (
-            <path d="M4 4l14 14M18 4L4 18" />
-          ) : (
-            <path d="M3 7h16M3 15h16" />
-          )}
+          {/* Two bars that meet in the middle and cross into an X. */}
+          <path
+            d="M3 7h16"
+            className={`origin-center transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] [transform-box:fill-box] ${
+              open ? "translate-y-1 rotate-45" : ""
+            }`}
+          />
+          <path
+            d="M3 15h16"
+            className={`origin-center transition-transform duration-300 ease-[cubic-bezier(0.23,1,0.32,1)] [transform-box:fill-box] ${
+              open ? "-translate-y-1 -rotate-45" : ""
+            }`}
+          />
         </svg>
       </button>
 
-      {open && (
-        <div
-          id="mobile-menu"
-          className="walnut fixed inset-x-0 bottom-0 top-16 flex flex-col justify-between overflow-y-auto px-6 pb-8 pt-10"
-        >
-          <NavLinks
-            active={active}
-            onNavigate={() => setOpen(false)}
-            className="flex flex-col gap-6 text-[26px]"
-          />
-          <div className="flex flex-col gap-5">
-            <MemberButton
-              onOpen={() => setOpen(false)}
-              className="self-start rounded-full border border-sand px-5 py-3 text-sm font-medium text-cream"
-            >
-              Become a member
-            </MemberButton>
-            <Hours />
-          </div>
-        </div>
-      )}
+      {/* Always mounted so it can animate out; `inert` keeps it unreachable while closed. */}
+      <div
+        id="mobile-menu"
+        data-lenis-prevent
+        inert={!open}
+        className={`walnut fixed inset-x-0 bottom-0 top-16 flex flex-col overflow-y-auto px-6 pb-8 pt-10 motion-reduce:[clip-path:none] ${
+          open
+            ? "visible [clip-path:inset(0)] transition-[clip-path] duration-[420ms] ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:opacity-100 motion-reduce:transition-opacity motion-reduce:duration-150"
+            : "invisible [clip-path:inset(0_0_100%_0)] transition-[clip-path,visibility] duration-[240ms] ease-[cubic-bezier(0.23,1,0.32,1)] [transition-delay:0s,240ms] motion-reduce:opacity-0 motion-reduce:transition-[opacity,visibility] motion-reduce:duration-150 motion-reduce:[transition-delay:0s,150ms]"
+        }`}
+      >
+        <NavLinks
+          active={active}
+          reveal={open}
+          onNavigate={() => setOpen(false)}
+          className="flex flex-col gap-6 text-[26px]"
+        />
+      </div>
     </header>
   );
 }

@@ -2,9 +2,8 @@
 
 Next.js (App Router) + Tailwind CSS v4. Single-page marketing site, responsive.
 
-- Design source of truth: `design/Coupe Website Final.dc.html` (reference only — not built or linted).
 - Content: `src/lib/menu.ts` (menu), `src/lib/site.ts` (nav, hours, address, links). Several values are placeholders (`TODO(client)`).
-- Membership waitlist modal is a UI stub — see `src/components/MembershipModal.tsx`.
+- Membership waitlist: the card form posts to `src/app/api/waitlist/route.ts`, which adds the email to a Resend contact list (nothing is stored on the server). Copy `.env.example` to `.env` and fill in the Resend values. When the CRM launches, send one broadcast from Resend asking people to register again. Full setup, operations and the CRM launch-day checklist: [`docs/waitlist-resend.md`](docs/waitlist-resend.md).
 
 ## Run
 
@@ -14,10 +13,18 @@ npm run dev        # http://localhost:3000
 npm run build && npm run lint
 ```
 
-## Deploy (own server)
+## Deploy (own server + Cloudflare Tunnel)
+
+On the server (Ubuntu with Docker), in the project folder:
 
 ```bash
-docker compose up -d --build   # serves on 127.0.0.1:3000; proxy it with Caddy/nginx
+cp .env.example .env          # fill in the Resend values
+echo 'TUNNEL_TOKEN=<token from Cloudflare>' > .env.tunnel
+docker compose --profile tunnel up -d --build
 ```
+
+The site listens on `127.0.0.1:3000` only; the `cloudflared` container publishes it through the tunnel
+(public hostname → `http://web:3000`), so no port is opened on the server. Update with
+`git pull && docker compose --profile tunnel up -d --build`. Without `--profile tunnel` only the site starts.
 
 Note: this is Next.js 16 — read `node_modules/next/dist/docs/` before using framework APIs (see `AGENTS.md`).
