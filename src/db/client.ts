@@ -4,9 +4,11 @@
  * The web and worker processes connect with DATABASE_URL as the restricted app role. Only the
  * migrator uses the owner URL (see migrate.ts).
  */
-import postgres, { type Sql } from "postgres";
+import postgres, { type Sql, type TransactionSql } from "postgres";
 
 export type Db = Sql;
+/** The pool or an open transaction: what functions that run queries accept. */
+export type Queryable = Sql | TransactionSql;
 
 export function createDb(url: string, options: { max?: number } = {}): Db {
   return postgres(url, {

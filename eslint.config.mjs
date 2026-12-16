@@ -14,6 +14,8 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // Vendored design-tool prototype (reference only, not our code).
     "design/**",
+    // Build output of the worker bundle.
+    "dist/**",
   ]),
 ]);
 

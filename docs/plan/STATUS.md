@@ -16,7 +16,7 @@ For anything tested on hardware (scanner, cashier device, phones), record the mo
 | S-09 | Update the design | todo | |
 | F-01 | Database, worker and tooling | done | 16 Dec 2026. ADRs 0001-0004. `npm test` needs Docker (`db-test`). Smoke run of the full stack done on a dev machine |
 | F-02 | Runchise client | blocked: needs S-01, S-02 spike fixtures | Not started; no fixtures to build against |
-| F-03 | Stamp ledger | todo | |
+| F-03 | Stamp ledger | done | 16 Dec 2026. `src/crm/ledger`; 1,000-random-operation, concurrency and idempotency tests pass against PostgreSQL |
 | F-04 | Member sign-in | todo | |
 | F-05 | Admin sign-in and shell | todo | |
 | E-01 | Registration and Runchise link | todo | |
