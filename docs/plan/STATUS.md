@@ -18,7 +18,7 @@ For anything tested on hardware (scanner, cashier device, phones), record the mo
 | F-02 | Runchise client | blocked: needs S-01, S-02 spike fixtures | Not started; no fixtures to build against |
 | F-03 | Stamp ledger | done | 16 Dec 2026. `src/crm/ledger`; 1,000-random-operation, concurrency and idempotency tests pass against PostgreSQL |
 | F-04 | Member sign-in | done | 16 Dec 2026. `/api/auth/{request-code,verify,logout}`; no UI yet (E-01/E-02). Runchise phone format still open (S-03); `normalizePhone` only produces E.164 |
-| F-05 | Admin sign-in and shell | todo | |
+| F-05 | Admin sign-in and shell | done | 16 Dec 2026. `/admin/login`, Today, Admin users, Audit log; `npm run admin:create-owner`. Checked live against `next start` with real sessions. Not tested on a phone/tablet |
 | E-01 | Registration and Runchise link | todo | |
 | E-02 | Card and QR | todo | After S-03 |
 | E-03 | Earn rule | todo | After O1 |

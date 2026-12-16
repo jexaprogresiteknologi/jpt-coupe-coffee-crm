@@ -17,21 +17,34 @@ export const LIMITS = {
   windowSeconds: 600,
 } as const;
 
-export async function withinRequestLimits(db: Db, orgId: string, ip: string, email: string): Promise<boolean> {
+/** `scope` keeps member and admin sign-in counters apart. */
+export async function withinRequestLimits(
+  db: Db,
+  orgId: string,
+  ip: string,
+  email: string,
+  scope = "member",
+): Promise<boolean> {
   const window = LIMITS.windowSeconds;
   // Both are always counted, so the answer never depends on which one tripped first.
   const [byIp, byEmail] = await Promise.all([
-    allow(db, { orgId, key: rateKey("login-request:ip", ip), limit: LIMITS.requestPerIp, windowSeconds: window }),
-    allow(db, { orgId, key: rateKey("login-request:email", email), limit: LIMITS.requestPerEmail, windowSeconds: window }),
+    allow(db, { orgId, key: rateKey(`${scope}-login-request:ip`, ip), limit: LIMITS.requestPerIp, windowSeconds: window }),
+    allow(db, { orgId, key: rateKey(`${scope}-login-request:email`, email), limit: LIMITS.requestPerEmail, windowSeconds: window }),
   ]);
   return byIp && byEmail;
 }
 
-export async function withinVerifyLimits(db: Db, orgId: string, ip: string, email: string): Promise<boolean> {
+export async function withinVerifyLimits(
+  db: Db,
+  orgId: string,
+  ip: string,
+  email: string,
+  scope = "member",
+): Promise<boolean> {
   const window = LIMITS.windowSeconds;
   const [byIp, byEmail] = await Promise.all([
-    allow(db, { orgId, key: rateKey("login-verify:ip", ip), limit: LIMITS.verifyPerIp, windowSeconds: window }),
-    allow(db, { orgId, key: rateKey("login-verify:email", email), limit: LIMITS.verifyPerEmail, windowSeconds: window }),
+    allow(db, { orgId, key: rateKey(`${scope}-login-verify:ip`, ip), limit: LIMITS.verifyPerIp, windowSeconds: window }),
+    allow(db, { orgId, key: rateKey(`${scope}-login-verify:email`, email), limit: LIMITS.verifyPerEmail, windowSeconds: window }),
   ]);
   return byIp && byEmail;
 }
