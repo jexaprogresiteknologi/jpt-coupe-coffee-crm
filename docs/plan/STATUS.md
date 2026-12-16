@@ -14,8 +14,8 @@ For anything tested on hardware (scanner, cashier device, phones), record the mo
 | S-07 | WhatsApp Business setup | todo | Long lead time; start first |
 | S-08 | Owner decisions | todo | |
 | S-09 | Update the design | todo | |
-| F-01 | Database, worker and tooling | todo | |
-| F-02 | Runchise client | todo | After S-01, S-02 |
+| F-01 | Database, worker and tooling | done | 16 Dec 2026. ADRs 0001-0004. `npm test` needs Docker (`db-test`). Smoke run of the full stack done on a dev machine |
+| F-02 | Runchise client | blocked: needs S-01, S-02 spike fixtures | Not started; no fixtures to build against |
 | F-03 | Stamp ledger | todo | |
 | F-04 | Member sign-in | todo | |
 | F-05 | Admin sign-in and shell | todo | |

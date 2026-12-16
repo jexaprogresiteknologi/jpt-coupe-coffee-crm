@@ -1,13 +1,67 @@
+# Production-like stack: web (Next.js), worker (scheduled jobs), db (PostgreSQL), and a one-shot
+# `migrate` service that applies migrations with the owner role before web and worker start.
+#
+# Required in .env for the real stack (never committed; see .env.example). Empty values make the
+# database and the migrate step fail on start, which is the intended loud failure:
+#   POSTGRES_PASSWORD   password of the database owner role `crm_owner`
+#   APP_DB_PASSWORD     password of the restricted app role `crm_app` (web and worker use only this)
+
+x-app-env: &app-env
+  env_file:
+    - path: .env
+      required: false
+  environment:
+    DATABASE_URL: postgres://crm_app:${APP_DB_PASSWORD:-}@db:5432/crm
+
 services:
+  db:
+    image: postgres:18
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: crm_owner
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-}
+      POSTGRES_DB: crm
+    volumes:
+      # PostgreSQL 18 images keep data under /var/lib/postgresql (version-specific subfolder).
+      - dbdata:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crm_owner -d crm"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    # No ports published: only the app containers can reach the database.
+
+  migrate:
+    build: .
+    command: ["node", "dist/db/migrate-cli.js"]
+    restart: "no"
+    environment:
+      MIGRATE_DATABASE_URL: postgres://crm_owner:${POSTGRES_PASSWORD:-}@db:5432/crm
+      APP_DB_PASSWORD: ${APP_DB_PASSWORD:-}
+      MIGRATIONS_DIR: /app/migrations
+    depends_on:
+      db:
+        condition: service_healthy
+
   web:
     build: .
     restart: unless-stopped
-    env_file:
-      - path: .env
-        required: false
+    <<: *app-env
     ports:
       # Bound to localhost; put your reverse proxy (Caddy/nginx) in front for HTTPS.
       - "127.0.0.1:3100:3000"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  worker:
+    build: .
+    command: ["node", "dist/worker/index.js"]
+    restart: unless-stopped
+    <<: *app-env
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
 
   # Cloudflare Tunnel: publishes the site without opening any port on the server.
   # Start with: docker compose --profile tunnel up -d --build   (needs .env.tunnel)
@@ -19,3 +73,26 @@ services:
     env_file: .env.tunnel # contains TUNNEL_TOKEN=...
     depends_on:
       - web
+
+  # Throwaway database for `npm test` (docker compose --profile test up -d --wait db-test).
+  # Data lives in memory, port bound to localhost only, fixed throwaway password.
+  db-test:
+    image: postgres:18
+    profiles: ["test"]
+    environment:
+      POSTGRES_USER: crm_owner
+      POSTGRES_PASSWORD: test
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:55432:5432"
+    tmpfs:
+      - /var/lib/postgresql
+    command: ["postgres", "-c", "fsync=off"]
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U crm_owner -d postgres"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  dbdata:
