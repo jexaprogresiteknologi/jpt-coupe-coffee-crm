@@ -28,3 +28,12 @@ The site listens on `127.0.0.1:3000` only; the `cloudflared` container publishes
 `git pull && docker compose --profile tunnel up -d --build`. Without `--profile tunnel` only the site starts.
 
 Note: this is Next.js 16 — read `node_modules/next/dist/docs/` before using framework APIs (see `AGENTS.md`).
+
+## CRM (The Regulars) — in planning
+
+The loyalty program is being built in this repository, working with the cafe's Runchise POS. No CRM code exists yet.
+
+- Design: [`docs/crm/00-overview.md`](docs/crm/00-overview.md) and the files after it.
+- Plan and progress: [`docs/plan/ROADMAP.md`](docs/plan/ROADMAP.md), [`docs/plan/STATUS.md`](docs/plan/STATUS.md).
+- Start with Phase 0 (spike against the live Runchise account): [`docs/plan/phase-0-spike.md`](docs/plan/phase-0-spike.md).
+- Rules for coding agents: [`CLAUDE.md`](CLAUDE.md).

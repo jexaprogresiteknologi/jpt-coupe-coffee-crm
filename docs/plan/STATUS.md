@@ -1,0 +1,42 @@
+# Status
+
+Update this file in the same commit as the work. States: `todo`, `doing`, `done`, `blocked: <reason>`.
+For anything tested on hardware (scanner, cashier device, phones), record the model.
+
+| Task | Title | State | Notes |
+|---|---|---|---|
+| S-01 | API access | todo | Needs O9: owner creates the key |
+| S-02 | Does a sale carry the customer? | todo | Blocks Phase 2 |
+| S-03 | Attaching a member at the counter | todo | |
+| S-04 | Promo codes round trip | todo | Blocks Phase 3 |
+| S-05 | Webhooks | todo | |
+| S-06 | Current loyalty state | todo | |
+| S-07 | WhatsApp Business setup | todo | Long lead time; start first |
+| S-08 | Owner decisions | todo | |
+| S-09 | Update the design | todo | |
+| F-01 | Database, worker and tooling | todo | |
+| F-02 | Runchise client | todo | After S-01, S-02 |
+| F-03 | Stamp ledger | todo | |
+| F-04 | Member sign-in | todo | |
+| F-05 | Admin sign-in and shell | todo | |
+| E-01 | Registration and Runchise link | todo | |
+| E-02 | Card and QR | todo | After S-03 |
+| E-03 | Earn rule | todo | After O1 |
+| E-04 | Sales sync | todo | |
+| E-05 | Voids, refunds and first run | todo | After S-05, O5 |
+| E-06 | Messages | todo | |
+| E-07 | Staff pilot of earning (M2) | todo | |
+| R-01 | Rewards catalog | todo | After S-04, O4 |
+| R-02 | Phone verification | todo | After S-07 approval |
+| R-03 | Issue and redeem codes | todo | |
+| R-04 | Expiry and cancel | todo | |
+| R-05 | History | todo | |
+| R-06 | Staff pilot of redemption (M3) | todo | |
+| A-01 | Members and adjustments | todo | |
+| A-02 | Problems and reconciliation | todo | |
+| A-03 | Today and reports | todo | |
+| L-01 | Privacy and agreements | todo | |
+| L-02 | Production readiness | todo | |
+| L-03 | Counter materials and training | todo | |
+| L-04 | UAT | todo | |
+| L-05 | Public launch (M4) | todo | |
