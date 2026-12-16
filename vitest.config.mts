@@ -5,6 +5,7 @@ export default defineConfig({
   resolve: { alias: { "@": fileURLToPath(new URL("./src", import.meta.url)) } },
   test: {
     environment: "node",
+    env: { SESSION_SECRET: "test-session-secret-0123456789-abcdefghij" },
     include: ["src/**/*.test.ts"],
     globalSetup: ["src/test/global-setup.ts"],
     testTimeout: 30_000,

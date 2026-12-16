@@ -1,5 +1,5 @@
 import type { Job } from "./scheduler";
-import { purgeLoginCodes } from "./purge-login-codes";
+import { purgeAuthData } from "./purge-auth-data";
 
 /** Every job the worker runs. Later tasks add sync-sales, expire-codes, reconcile, send-messages. */
-export const jobs: Job[] = [purgeLoginCodes];
+export const jobs: Job[] = [purgeAuthData];

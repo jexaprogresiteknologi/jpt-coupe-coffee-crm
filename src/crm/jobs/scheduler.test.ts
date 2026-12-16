@@ -1,6 +1,6 @@
 import { afterAll, describe, expect, it } from "vitest";
 import { createScheduler, type Job } from "./scheduler";
-import { purgeLoginCodes } from "./purge-login-codes";
+import { purgeAuthData } from "./purge-auth-data";
 import { appDb, createOrg } from "@/test/helpers";
 import type { Logger } from "../log";
 
@@ -70,13 +70,13 @@ describe("scheduler", () => {
   });
 });
 
-describe("purge-login-codes", () => {
+describe("purge-auth-data", () => {
   it("deletes sign-in codes older than a day and keeps recent ones", async () => {
     const org = await createOrg(db);
     await db`insert into login_codes (org_id, email, code_hash, purpose, expires_at, created_at) values
       (${org}, 'old@example.test', 'h', 'member', now(), now() - interval '2 days'),
       (${org}, 'new@example.test', 'h', 'member', now() + interval '10 minutes', now())`;
-    await purgeLoginCodes.run({ db, log: quiet });
+    await purgeAuthData.run({ db, log: quiet });
     const left = await db`select email from login_codes where org_id = ${org}`;
     expect(left.map((r) => r.email)).toEqual(["new@example.test"]);
   });

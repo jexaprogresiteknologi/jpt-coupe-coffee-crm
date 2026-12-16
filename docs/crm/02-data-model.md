@@ -52,7 +52,13 @@ and keeps the id so the ledger still balances. See `07-privacy.md`.
 `attempts`, `used_at`. Rows older than 1 day are purged by the worker.
 
 `sessions` — `id_hash`, `subject_type` (`member`, `admin`), `subject_id`, `expires_at`,
-`last_seen_at`, `user_agent`.
+`last_seen_at`, `user_agent`. The cookie holds a random token; only its SHA-256 is stored. Member sessions last 90 days and
+are renewed on use (at most once an hour); admin sessions last 12 hours and are not renewed.
+
+`rate_limit_hits` — `org_id`, `key` (hashed: `scope:sha256(value)`), `hit_at`. One row per sign-in attempt;
+the limiter counts rows inside a 10-minute window per IP and per email. Purged daily by the worker.
+
+`login_codes.code_hash` is an HMAC (keyed by `SESSION_SECRET`) of purpose, email and code, not a plain hash.
 
 `admin_users` — `email`, `name`, `role` (`owner`, `staff`), `active`.
 

@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { randomInt, randomUUID } from "node:crypto";
 import { createDb, type Db } from "@/db/client";
 import { TEST_APP_URL, TEST_OWNER_URL } from "./env";
 
@@ -27,7 +27,7 @@ export async function createMember(
     insert into members (org_id, name, email, phone_e164)
     values (${orgId}, ${overrides.name ?? `Member ${n}`},
             ${overrides.email ?? `m${n}-${randomUUID().slice(0, 6)}@example.test`},
-            ${overrides.phone ?? `+628${String(n).padStart(9, "0")}`})
+            ${overrides.phone ?? `+628${String(randomInt(0, 1_000_000_000)).padStart(9, "0")}`})
     returning id`;
   return m.id as string;
 }

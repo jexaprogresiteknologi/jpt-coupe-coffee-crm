@@ -17,7 +17,7 @@ For anything tested on hardware (scanner, cashier device, phones), record the mo
 | F-01 | Database, worker and tooling | done | 16 Dec 2026. ADRs 0001-0004. `npm test` needs Docker (`db-test`). Smoke run of the full stack done on a dev machine |
 | F-02 | Runchise client | blocked: needs S-01, S-02 spike fixtures | Not started; no fixtures to build against |
 | F-03 | Stamp ledger | done | 16 Dec 2026. `src/crm/ledger`; 1,000-random-operation, concurrency and idempotency tests pass against PostgreSQL |
-| F-04 | Member sign-in | todo | |
+| F-04 | Member sign-in | done | 16 Dec 2026. `/api/auth/{request-code,verify,logout}`; no UI yet (E-01/E-02). Runchise phone format still open (S-03); `normalizePhone` only produces E.164 |
 | F-05 | Admin sign-in and shell | todo | |
 | E-01 | Registration and Runchise link | todo | |
 | E-02 | Card and QR | todo | After S-03 |
