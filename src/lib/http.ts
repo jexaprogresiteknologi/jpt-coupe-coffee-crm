@@ -6,7 +6,7 @@ export function json(body: object, status = 200, headers?: HeadersInit) {
   return Response.json(body, { status, headers: h });
 }
 
-/** Behind the Cloudflare tunnel the visitor's address is in CF-Connecting-IP (see the waitlist route). */
+/** Behind the Cloudflare tunnel the visitor's address is in CF-Connecting-IP. */
 export function clientIp(request: Request): string {
   return (
     request.headers.get("cf-connecting-ip") ||

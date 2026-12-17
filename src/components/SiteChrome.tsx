@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import { nav, type SectionId } from "@/lib/site";
 
@@ -76,6 +77,15 @@ function NavLinks({
   );
 }
 
+/** Takes members to their own pages. Sits apart from the section links, which scroll this page. */
+function MemberLink({ className, onNavigate }: { className: string; onNavigate?: () => void }) {
+  return (
+    <Link href="/member" onClick={onNavigate} className={className}>
+      Member sign in
+    </Link>
+  );
+}
+
 /** Desktop (lg+): fixed walnut rail on the left. */
 export function Sidebar() {
   const active = useActiveSection();
@@ -85,6 +95,7 @@ export function Sidebar() {
         <Logo className="h-14 w-[120px]" />
         <NavLinks active={active} className="flex flex-col gap-[18px] text-base" />
       </div>
+      <MemberLink className="mt-auto flex min-h-11 items-center self-start rounded-full border border-cream/40 px-5 text-sm font-semibold text-cream hover:border-white hover:text-white" />
     </aside>
   );
 }
@@ -149,6 +160,10 @@ export function MobileBar() {
           reveal={open}
           onNavigate={() => setOpen(false)}
           className="flex flex-col gap-6 text-[26px]"
+        />
+        <MemberLink
+          onNavigate={() => setOpen(false)}
+          className="mt-10 flex min-h-12 items-center self-start rounded-full border border-cream/40 px-6 text-base font-semibold text-cream hover:border-white hover:text-white"
         />
       </div>
     </header>

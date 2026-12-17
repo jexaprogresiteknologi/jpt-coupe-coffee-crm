@@ -28,7 +28,7 @@
 
 html {
   scroll-behavior: smooth;
-  /* Keeps the page from shifting sideways when the membership dialog locks scrolling. */
+  /* Keeps the page from shifting sideways when the mobile menu locks scrolling. */
   scrollbar-gutter: stable;
 }
 

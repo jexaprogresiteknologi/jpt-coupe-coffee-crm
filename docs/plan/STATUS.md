@@ -39,4 +39,4 @@ For anything tested on hardware (scanner, cashier device, phones), record the mo
 | L-02 | Production readiness | todo | |
 | L-03 | Counter materials and training | todo | |
 | L-04 | UAT | todo | |
-| L-05 | Public launch (M4) | todo | |
+| L-05 | Public launch (M4) | todo | Site half prepared on branch `launch/crm-membership` (17 Dec 2026): membership button and card copy link to `/member/join`, nav has "Member sign in", waitlist route and form removed. Not merged: needs the waitlist broadcast, Runchise link (F-02/S-02), welcome email (E-06) and privacy notice (L-01) first |

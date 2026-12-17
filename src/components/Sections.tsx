@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { MemberButton, MemberCardSlot } from "./MembershipModal";
+import Link from "next/link";
+import { LoyaltyCardFront } from "./LoyaltyCard";
 import { InstagramIcon, WhatsAppIcon } from "./SocialIcons";
 import { site } from "@/lib/site";
 
@@ -68,13 +69,27 @@ export function Membership() {
               For the ones who keep coming back. A stamp for every visit, early invites, and a few
               things we only share with members.
             </p>
-            <MemberButton className="self-start rounded-full bg-cream px-7 py-[15px] text-[15px] font-semibold text-walnut hover:bg-white">
-              Become a member
-            </MemberButton>
+            <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+              <Link
+                href="/member/join"
+                className="rounded-full bg-cream px-7 py-[15px] text-[15px] font-semibold text-walnut hover:bg-white"
+              >
+                Become a member
+              </Link>
+              <Link
+                href="/member/login"
+                className="flex min-h-11 items-center text-[15px] font-semibold text-cream underline decoration-cream/40 underline-offset-4 hover:text-white hover:decoration-white"
+              >
+                Already a member? Sign in
+              </Link>
+            </div>
           </div>
         </div>
         <div className="flex items-center justify-center bg-tile px-8 py-14 md:p-14">
-          <MemberCardSlot />
+          {/* An example card; real numbers and stamps are on the member's own page. */}
+          <div className="aspect-[420/264] w-full max-w-[420px] -rotate-4">
+            <LoyaltyCardFront />
+          </div>
         </div>
       </div>
     </section>

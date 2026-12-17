@@ -3,7 +3,7 @@
 Next.js (App Router) + Tailwind CSS v4. Single-page marketing site, responsive.
 
 - Content: `src/lib/menu.ts` (menu), `src/lib/site.ts` (nav, hours, address, links). Several values are placeholders (`TODO(client)`).
-- Membership waitlist: the card form posts to `src/app/api/waitlist/route.ts`, which adds the email to a Resend contact list (nothing is stored on the server). Copy `.env.example` to `.env` and fill in the Resend values. When the CRM launches, send one broadcast from Resend asking people to register again. Full setup, operations and the CRM launch-day checklist: [`docs/waitlist-resend.md`](docs/waitlist-resend.md).
+- Membership: "The Regulars" CRM. The membership section links to `/member/join` and `/member/login`; the nav has a "Member sign in" link. The waitlist form and `/api/waitlist` are gone on this branch. Design: [`docs/crm`](docs/crm). History of the waitlist and the launch-day checklist: [`docs/waitlist-resend.md`](docs/waitlist-resend.md).
 
 ## Run
 
