@@ -3,7 +3,7 @@
  * Codes are 6 digits, valid 10 minutes, 5 tries, single use, stored as a keyed hash.
  */
 import { randomInt } from "node:crypto";
-import type { Db } from "@/db/client";
+import type { Db, Queryable } from "@/db/client";
 import { normalizeEmail } from "../members";
 import { hmac, safeEqual } from "./secret";
 
@@ -36,10 +36,11 @@ export async function issueLoginCode(db: Db, target: Target): Promise<string> {
 }
 
 /**
- * Checks a submitted code. Every call counts as a try on the newest open code, so after
- * MAX_ATTEMPTS the code is dead even if the right digits come later. A correct code is consumed.
+ * Checks a submitted code without using it up. Every call counts as a try on the newest open code, so
+ * after MAX_ATTEMPTS the code is dead even if the right digits come later. Returns the code's id.
+ * Use `consumeLoginCode` to spend it (or `checkLoginCode` to do both).
  */
-export async function checkLoginCode(db: Db, target: Target & { code: string }): Promise<boolean> {
+export async function verifyLoginCode(db: Queryable, target: Target & { code: string }): Promise<string | null> {
   const email = normalizeEmail(target.email);
   const [row] = await db`
     update login_codes set attempts = attempts + 1
@@ -49,9 +50,19 @@ export async function checkLoginCode(db: Db, target: Target & { code: string }):
         and used_at is null and expires_at > now()
       order by created_at desc limit 1)
     returning id, code_hash, attempts`;
-  if (!row || row.attempts > MAX_ATTEMPTS) return false;
-  if (!safeEqual(row.code_hash, hmac(target.purpose, email, target.code.trim()))) return false;
-  // Single use, even if two requests with the right code arrive together.
-  const used = await db`update login_codes set used_at = now() where id = ${row.id} and used_at is null returning id`;
+  if (!row || row.attempts > MAX_ATTEMPTS) return null;
+  if (!safeEqual(row.code_hash, hmac(target.purpose, email, target.code.trim()))) return null;
+  return row.id as string;
+}
+
+/** Spends a verified code. True for exactly one caller, even if several race with the same code. */
+export async function consumeLoginCode(db: Queryable, id: string): Promise<boolean> {
+  const used = await db`update login_codes set used_at = now() where id = ${id} and used_at is null returning id`;
   return used.length === 1;
+}
+
+/** Verifies and spends a code in one step. */
+export async function checkLoginCode(db: Db, target: Target & { code: string }): Promise<boolean> {
+  const id = await verifyLoginCode(db, target);
+  return id !== null && (await consumeLoginCode(db, id));
 }

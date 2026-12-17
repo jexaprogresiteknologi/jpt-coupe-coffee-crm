@@ -36,6 +36,16 @@ member number). The marketing page keeps a sample card.
 
 ### Register
 
+*As built (E-01, partly):* one screen in two steps. Step 1 is the details form and consents; "Send my code"
+emails a code to any address (the answer never says whether the address is already a member). Step 2 asks
+for the code and creates the member, signs them in and lands on `/member`. The code is only spent once the
+member exists, so a taken phone number can be fixed without asking for another code. An email that already
+has a membership gets "Please sign in instead" with a link; nothing is merged. A member starts unlinked
+(`runchise_customer_id` null) and the card says "Your card will be ready at the counter shortly".
+The welcome email (E-06) and the Runchise find/create/link (E-01, after F-02) are not built yet.
+
+Original design:
+
 1. Form validated on the server (same honeypot and rate limit approach as the waitlist route).
 2. Email code sent. Same message whether or not the email exists, so the form can't be used to check
    who is a member.
