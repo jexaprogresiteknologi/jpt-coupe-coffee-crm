@@ -6,18 +6,26 @@
  * voids. Repeats are harmless because the ledger's unique key makes each sale earn once (ADR 0005).
  * Sales made before the first run never earn.
  *
+ * `syncByMember` is the backup for when sales do not say who bought them (ADR 0006): it asks for each
+ * member's sales in turn, using the API's `customer_id` filter.
+ *
  * Each sale is recorded with its spend and time whether or not it earns, so a tier rule can be
  * computed from the same data later.
  */
 import type { Db, Queryable } from "@/db/client";
 import { balance, earn, reverse } from "../ledger";
-import { log } from "../log";
+import { errorText, log } from "../log";
 import { raiseProblem } from "../problems";
 import { EarnRule, stampsForSale, withinDailyCap, type SaleForRule } from "../rules";
 import type { RunchiseSale } from "../runchise/api";
+import { RunchiseError } from "../runchise/client";
 import type { Runchise } from "../runchise";
 
 const MAX_PAGES = 100;
+/** Members per run of the backup sync: with the other jobs, inside 50 requests a minute. */
+export const MEMBERS_PER_RUN = 25;
+/** An id no customer has. Sales returned for it mean the filter is being ignored. */
+export const NO_SUCH_CUSTOMER = 999_999_999_999;
 const PERSONAL = /^(customer|customer_(name|phone.*|email|address)|guest_.*|cashier_.*)$/;
 
 type Settings = { timezone: string; rule: EarnRule | null; dailyCap: number | null; since: Date };
@@ -81,7 +89,8 @@ async function applySale(tx: Queryable, orgId: string, settings: Settings, sale:
             ${tx.json((sale.applied_promos ?? []) as never)}, ${tx.json(withoutPersonalData(sale) as never)})
     on conflict (org_id, runchise_sale_id) do update set
       status = excluded.status,
-      runchise_customer_id = excluded.runchise_customer_id,
+      -- Lists read by the backup sync may not name the customer; keep what is known.
+      runchise_customer_id = coalesce(excluded.runchise_customer_id, runchise_sales.runchise_customer_id),
       member_id = case when runchise_sales.stamps_earned > 0 then runchise_sales.member_id else excluded.member_id end,
       total_sales = excluded.total_sales,
       applied_promo_codes = excluded.applied_promo_codes,
@@ -185,4 +194,105 @@ export async function recheckVoids(db: Db, runchise: Runchise, orgId: string, no
     }
   }
   return seen.size;
+}
+
+/** Asks for the sales of a customer who cannot exist. Anything listed means the filter does nothing. */
+export async function customerFilterWorks(
+  runchise: Runchise,
+  window: { startDate: string; endDate: string },
+): Promise<boolean> {
+  try {
+    const sales = await runchise.api.listCustomerSales({
+      ...window,
+      locationId: runchise.locationId,
+      customerId: NO_SUCH_CUSTOMER,
+      page: 1,
+    });
+    return sales.length === 0;
+  } catch (err) {
+    // Refusing an unknown customer is also a sign that the parameter is read.
+    if (err instanceof RunchiseError && (err.status === 404 || err.status === 422)) return true;
+    throw err;
+  }
+}
+
+/** Adds the item lines when the list left them out: from the stored copy, else by reading the sale. */
+async function withLines(
+  db: Db,
+  runchise: Runchise,
+  orgId: string,
+  settings: Settings,
+  sale: RunchiseSale,
+): Promise<RunchiseSale> {
+  if (sale.sale_detail_transactions || sale.status !== "ok") return sale;
+  const [known] = await db`
+    select stamps_earned, raw -> 'sale_detail_transactions' as lines from runchise_sales
+    where org_id = ${orgId} and runchise_sale_id = ${sale.id}`;
+  if (Array.isArray(known?.lines)) return { ...sale, sale_detail_transactions: known.lines };
+  const tooOld = !sale.sales_time || new Date(sale.sales_time) < settings.since;
+  if (known?.stamps_earned > 0 || !settings.rule || tooOld) return sale;
+  const full = await runchise.api.getSale(sale.id);
+  return { ...sale, sale_detail_transactions: full.sale_detail_transactions ?? [] };
+}
+
+/**
+ * Backup sync: reads the last 7 days of sales for the members who have waited longest. Returns how
+ * many members were read. Reads nothing if the customer filter is not honoured.
+ */
+export async function syncByMember(
+  db: Db,
+  runchise: Runchise,
+  orgId: string,
+  now = new Date(),
+  limit = MEMBERS_PER_RUN,
+): Promise<number> {
+  const settings = await loadSettings(db, orgId, now);
+  const window = {
+    startDate: localDate(daysBefore(now, 6), settings.timezone),
+    endDate: localDate(now, settings.timezone),
+  };
+  const members = await db`
+    select id, runchise_customer_id from members
+    where org_id = ${orgId} and status = 'active' and runchise_customer_id is not null
+    order by sales_checked_at nulls first, created_at limit ${limit}`;
+  if (members.length === 0) return 0;
+  if (!(await customerFilterWorks(runchise, window))) {
+    log.error("the customer filter is ignored by Runchise; no stamps are awarded in by_member mode");
+    return 0;
+  }
+
+  for (const member of members) {
+    const customerId = Number(member.runchise_customer_id);
+    try {
+      const seen = new Set<string>();
+      for (let page = 1; page <= MAX_PAGES; page++) {
+        const sales = await runchise.api.listCustomerSales({ ...window, locationId: runchise.locationId, customerId, page });
+        const fresh = sales.filter((s) => !seen.has(s.id));
+        if (fresh.length === 0) break;
+        for (const sale of fresh) {
+          seen.add(sale.id);
+          const named = sale.customer_id ?? sale.customer?.id;
+          if (named != null && named !== customerId) {
+            throw new Error("a sale for another customer came back through the customer filter");
+          }
+          // One sale belongs to one member. A second claim is for a person to sort out.
+          const [other] = await db`
+            select member_id from runchise_sales
+            where org_id = ${orgId} and runchise_sale_id = ${sale.id} and member_id <> ${member.id}`;
+          if (other) {
+            await raiseProblem(db, { orgId, kind: "sale_customer_changed", ref: sale.id, detail: { memberId: other.member_id } });
+            continue;
+          }
+          const complete = await withLines(db, runchise, orgId, settings, sale);
+          await inTransaction(db, orgId, settings, { ...complete, customer_id: customerId });
+        }
+      }
+    } catch (err) {
+      log.warn("reading a member's sales failed", { member: member.id, error: errorText(err) });
+    } finally {
+      // Also after a failure, so one member cannot hold up the rest.
+      await db`update members set sales_checked_at = ${now} where org_id = ${orgId} and id = ${member.id}`;
+    }
+  }
+  return members.length;
 }

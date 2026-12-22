@@ -51,6 +51,10 @@ export type RunchiseSale = z.infer<typeof SaleShape>;
 export const SaleList = z.looseObject({ sale_transactions: z.array(SaleShape) });
 const CustomerList = z.looseObject({ customers: z.array(Customer) });
 const CustomerOne = z.looseObject({ customer: Customer });
+/** One sale may come wrapped in `sale_transaction` or bare. */
+export const unwrapSale = (body: unknown): unknown =>
+  (body as { sale_transaction?: unknown } | null | undefined)?.sale_transaction ?? body;
+
 const PromoCodeCreated = z.looseObject({
   generated_ids: z.array(id),
   success_count: z.number().int(),
@@ -96,6 +100,30 @@ export function createApi(client: Client) {
           },
         })
       ).sale_transactions;
+    },
+
+    /**
+     * One customer's sales, for the backup sync. That the filter is honoured is unverified, so
+     * callers must check it (`customerFilterWorks`) before trusting what comes back.
+     */
+    async listCustomerSales(q: { locationId: number; customerId: number; startDate: string; endDate: string; page: number }) {
+      return (
+        await client.request("GET", "/sale_transactions", SaleList, {
+          query: {
+            location_id: q.locationId,
+            customer_id: q.customerId,
+            start_date: q.startDate,
+            end_date: q.endDate,
+            page: q.page,
+            item_per_page: 100,
+          },
+        })
+      ).sale_transactions;
+    },
+
+    async getSale(saleId: string): Promise<RunchiseSale> {
+      const path = `/sale_transactions/${encodeURIComponent(saleId)}`;
+      return client.request("GET", path, z.preprocess(unwrapSale, SaleShape));
     },
 
     async listVoidSales(q: { locationId: number; startDate: string; endDate: string; page: number }) {

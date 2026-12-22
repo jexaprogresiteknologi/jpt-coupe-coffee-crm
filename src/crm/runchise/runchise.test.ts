@@ -121,4 +121,24 @@ describe("check command", () => {
     expect(await runCheck(scripted(answers({ customer_id: 77 })).client, options, (l) => out.push(l))).toBe(true);
     expect(out.join("\n")).not.toContain("Private Person");
   });
+
+  it.each([
+    ["recommends the backup when the filter works", [], "set RUNCHISE_SYNC_MODE=by_member", true],
+    ["rejects a filter that is ignored", [{ id: 5, status: "ok" }], "filter is ignored", false],
+  ])("%s", async (_name, forNobody, expected, passes) => {
+    const out: string[] = [];
+    const found = reply(200, { customers: [{ id: 42, phone_number: "081234567890" }] });
+    const none = () => reply(200, { customers: [] });
+    const script = [
+      ...answers({}),
+      found,
+      none(),
+      none(),
+      reply(200, { sale_transactions: forNobody }),
+      reply(200, { sale_transactions: [sale] }),
+    ];
+    const result = await runCheck(scripted(script).client, { ...options, phone: "081234567890" }, (l) => out.push(l));
+    expect(result).toBe(passes);
+    expect(out.join("\n")).toContain(expected);
+  });
 });

@@ -22,7 +22,7 @@ For anything tested on hardware (scanner, cashier device, phones), record the mo
 | E-01 | Registration and Runchise link | doing | 22 Dec 2026. Pages and accounts done. Runchise find/create/link and retry job **built, unverified** (off until `RUNCHISE_ENABLED=true`). Open: live test (S-02, S-03), welcome email (E-06), privacy notice link (L-01) |
 | E-02 | Card and QR | todo | After S-03 |
 | E-03 | Earn rule | doing | 22 Dec 2026. Pure rule, caps and `earn-rule` command built. Open: the numbers (O1), admin screen, excluding reward lines, tiers (`docs/adr/proposals/001-tiers.md`) |
-| E-04 | Sales sync | doing | 22 Dec 2026. **Built, unverified** against a fake Runchise only; two-day window instead of a cursor (ADR 0005). Open: queue the stamps-added message (E-06) |
+| E-04 | Sales sync | doing | 22 Dec 2026. **Built, unverified** against a fake Runchise only; two-day window instead of a cursor (ADR 0005); backup per-member sync behind `RUNCHISE_SYNC_MODE` (ADR 0006). Open: queue the stamps-added message (E-06) |
 | E-05 | Voids, refunds and first run | doing | 22 Dec 2026. Void reversal **built, unverified**; partial refunds raise a problem for a person. Open: opening stamps (O5), webhook (S-05), negative balances in admin (A-02) |
 | E-06 | Messages | todo | |
 | E-07 | Staff pilot of earning (M2) | todo | |

@@ -4,10 +4,13 @@
  */
 import type { z } from "zod";
 import { normalizePhone, runchiseSearchForms } from "../members/phone";
-import { SaleList, SaleShape } from "./api";
+import { SaleList, SaleShape, unwrapSale } from "./api";
 import { RunchiseError, type Client } from "./client";
 
 type Print = (line: string) => void;
+
+/** The same stand-in id the backup sync uses. */
+const NO_SUCH_CUSTOMER = 999_999_999_999;
 
 /** Field names and types of a JSON value, without any of its values. */
 export function describeShape(value: unknown, path = "", depth = 0): string[] {
@@ -44,6 +47,10 @@ export type CheckOptions = {
 
 export async function runCheck(client: Client, options: CheckOptions, print: Print): Promise<boolean> {
   let ok = true;
+  // Whether sales name their customer, and whether they can be listed by customer: one of the two is needed.
+  let salesNameCustomer: boolean | null = null;
+  let filterWorks = false;
+  let foundCustomer: unknown;
   const fail = (line: string) => {
     ok = false;
     print(`  FAIL ${line}`);
@@ -100,7 +107,8 @@ export async function runCheck(client: Client, options: CheckOptions, print: Pri
       const count = (test: (s: Json) => boolean) => sales.filter(test).length;
       const withId = count((s) => s.customer_id != null || (s.customer as Json | null)?.id != null);
       print(`       sales read: ${sales.length}; with a customer id: ${withId}; with a customer name: ${count((s) => Boolean(s.customer_name))}`);
-      if (withId === 0) fail("no sale carries a customer id. Attach a customer to a test sale and re-run; if still 0, automatic stamps need another way (docs/plan/phase-0-spike.md, S-02)");
+      salesNameCustomer = withId > 0;
+      if (withId === 0) print("  NOTE no sale carries a customer id (see the end)");
       else print("  OK   a sale carries the customer id");
 
       const lines = sales.flatMap((s) => (Array.isArray(s.sale_detail_transactions) ? (s.sale_detail_transactions as Json[]) : []));
@@ -119,7 +127,7 @@ export async function runCheck(client: Client, options: CheckOptions, print: Pri
   if (options.saleId) {
     await step("4. One sale (GET /sale_transactions/:id)", async () => {
       const found = (await client.raw("GET", `/sale_transactions/${encodeURIComponent(options.saleId!)}`)) as Json;
-      const sale = (found.sale_transaction ?? found) as Json;
+      const sale = unwrapSale(found) as Json;
       const wrong = mismatch(SaleShape, sale);
       if (wrong) fail(`does not match the expected shape: ${wrong}`);
       for (const line of describeShape(sale)) print(`         ${line}`);
@@ -134,13 +142,63 @@ export async function runCheck(client: Client, options: CheckOptions, print: Pri
       for (const [index, form] of runchiseSearchForms(e164).entries()) {
         const label = ["0812…", "812…", "+62812…"][index];
         const customers = list(await client.raw("GET", "/customers", { query: { phone_number: form } }), "customers");
-        const exact = customers.filter((c) => normalizePhone(String(c.phone_number ?? "")) === e164).length;
+        const matches = customers.filter((c) => normalizePhone(String(c.phone_number ?? "")) === e164);
+        const exact = matches.length;
+        foundCustomer ??= matches[0]?.id;
         print(`       searching as ${label}: ${customers.length} result(s), ${exact} with exactly this number`);
         hits += exact;
       }
       if (hits === 0) fail("no format found this customer. Check the number exists in Runchise; until it does, leave RUNCHISE_ENABLED off");
       else print("  OK   the customer can be found by phone");
     });
+  }
+
+  if (locationId && foundCustomer != null) {
+    await step("6. Can sales be listed for one customer? (backup sync)", async () => {
+      const query = {
+        location_id: locationId,
+        start_date: options.startDate,
+        end_date: options.endDate,
+        page: 1,
+        item_per_page: 100,
+      };
+      const ofCustomer = async (customerId: unknown) =>
+        list(await client.raw("GET", "/sale_transactions", { query: { ...query, customer_id: String(customerId) } }), "sale_transactions");
+
+      let nobody: Json[] = [];
+      try {
+        nobody = await ofCustomer(NO_SUCH_CUSTOMER);
+      } catch (err) {
+        if (!(err instanceof RunchiseError && (err.status === 404 || err.status === 422))) throw err;
+      }
+      if (nobody.length > 0) return fail("the customer_id filter is ignored: sales came back for a customer who does not exist");
+
+      const sales = await ofCustomer(foundCustomer);
+      print(`       sales listed for this customer: ${sales.length}`);
+      if (sales.length === 0) return fail("none listed. Attach this customer to a test sale, then run again");
+      const others = sales.filter((s) => {
+        const named = s.customer_id ?? (s.customer as Json | null | undefined)?.id;
+        return named != null && String(named) !== String(foundCustomer);
+      });
+      if (others.length > 0) return fail("sales of other customers came back through the filter");
+      filterWorks = true;
+      print("  OK   the filter works");
+
+      if (!sales.some((s) => Array.isArray(s.sale_detail_transactions))) {
+        const one = unwrapSale(await client.raw("GET", `/sale_transactions/${encodeURIComponent(String(sales[0].id))}`)) as Json;
+        if (!Array.isArray(one.sale_detail_transactions)) return fail("neither the list nor a single sale has item lines");
+        print("       the list has no item lines; each new sale needs one more call");
+      }
+    });
+  }
+
+  if (salesNameCustomer === false) {
+    print("");
+    if (filterWorks) {
+      print("Sales do not name the customer, but can be listed per customer: set RUNCHISE_SYNC_MODE=by_member.");
+    } else {
+      fail("no sale carries a customer id. Run with --phone <test customer> to try the backup; without either, automatic stamps need another way (docs/plan/phase-0-spike.md, S-02)");
+    }
   }
 
   return ok;

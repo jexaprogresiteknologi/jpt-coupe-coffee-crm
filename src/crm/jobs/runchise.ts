@@ -3,8 +3,8 @@ import type { Db } from "@/db/client";
 import { linkMember, unlinkedMembers } from "../members/link";
 import { errorText, type Logger } from "../log";
 import { getOrgId } from "../org";
-import { connectRunchise, type Runchise } from "../runchise";
-import { recheckVoids, syncSales } from "../sync/sales";
+import { connectRunchise, syncMode, type Runchise } from "../runchise";
+import { recheckVoids, syncByMember, syncSales } from "../sync/sales";
 import type { Job } from "./scheduler";
 
 function runchiseJob(
@@ -24,8 +24,10 @@ function runchiseJob(
 }
 
 export const runchiseJobs: Job[] = [
-  runchiseJob("sync-sales", 60_000, async ({ db, orgId, runchise }) => {
-    await syncSales(db, runchise, orgId);
+  // A backup run takes about 30 s, so a 30 s pause gives about 25 members a minute (ADR 0006).
+  runchiseJob("sync-sales", syncMode() === "by_member" ? 30_000 : 60_000, async ({ db, orgId, runchise }) => {
+    const sync = syncMode() === "by_member" ? syncByMember : syncSales;
+    await sync(db, runchise, orgId);
   }),
   runchiseJob("recheck-voids", 15 * 60_000, async ({ db, orgId, runchise }) => {
     await recheckVoids(db, runchise, orgId);

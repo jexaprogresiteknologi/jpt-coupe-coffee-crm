@@ -8,7 +8,8 @@ code depends on it. Record what you find in `docs/plan/spike-results.md`.
 **As built (22 Dec 2026, unverified):** `src/crm/runchise` (client), `src/crm/members/link.ts`,
 `src/crm/sync/sales.ts`. Differences: sales are re-read over two days, not by cursor (ADR 0005); the
 limiter is shared by web and worker through the database; a create (`POST`) is not retried after a
-timeout or 5xx; phone search tries `0812…`, `812…` and `+62812…`. Setup: `docs/runchise-handover.md`.
+timeout or 5xx; phone search tries `0812…`, `812…` and `+62812…`. A backup reads sales per member if they do not name the customer
+(`RUNCHISE_SYNC_MODE=by_member`, ADR 0006). Setup: `docs/runchise-handover.md`.
 
 ## Basics
 

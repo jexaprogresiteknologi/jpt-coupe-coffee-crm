@@ -44,6 +44,7 @@ disagree, the migrations win and this file is corrected in the same commit.
 | consent_version | text | Which privacy notice text they accepted |
 | status | text | `active`, `blocked`, `deleted` |
 | created_at, deleted_at | timestamptz | |
+| sales_checked_at | timestamptz | When the backup sync last read this member (ADR 0006) |
 
 Deleting a member (by request) clears name, email, phone and birthday, sets `status = deleted`,
 and keeps the id so the ledger still balances. See `07-privacy.md`.

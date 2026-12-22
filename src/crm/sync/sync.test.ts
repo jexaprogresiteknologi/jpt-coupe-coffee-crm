@@ -8,7 +8,7 @@ import type { Runchise } from "../runchise";
 import { RunchiseError } from "../runchise/client";
 import { databaseLimiter } from "../runchise/limiter";
 import { SaleShape, type RunchiseCustomer } from "../runchise/api";
-import { recheckVoids, syncSales } from "./sales";
+import { recheckVoids, syncByMember, syncSales } from "./sales";
 
 const db = appDb();
 afterAll(() => db.end());
@@ -17,7 +17,20 @@ afterAll(() => db.end());
 function fakeRunchise() {
   const state = { customers: [] as RunchiseCustomer[], sales: [] as object[], created: 0, down: false };
   const parsed = () => [...state.sales].reverse().map((s) => SaleShape.parse(s));
+  const owners = new Map<string, number>();
+  const calls = { getSale: 0, ignoreFilter: false };
   const api = {
+    async listCustomerSales({ customerId, page }: { customerId: number; page: number }) {
+      if (page > 1) return [];
+      // As the backup expects to find it: no customer on the sale, lines left out.
+      return parsed()
+        .filter((s) => calls.ignoreFilter || owners.get(s.id) === customerId)
+        .map((s) => ({ ...s, sale_detail_transactions: undefined }));
+    },
+    async getSale(id: string) {
+      calls.getSale++;
+      return parsed().find((s) => s.id === id)!;
+    },
     async findCustomersByPhone(phone: string) {
       if (state.down) throw new RunchiseError("network", "down");
       return state.customers.filter((c) => c.phone_number === phone);
@@ -37,7 +50,7 @@ function fakeRunchise() {
       return page === 1 ? parsed().filter((s) => s.status === "void") : [];
     },
   };
-  return { state, runchise: { api, locationId: 1 } as unknown as Runchise };
+  return { state, owners, calls, runchise: { api, locationId: 1 } as unknown as Runchise };
 }
 
 const NOW = new Date("2026-12-22T05:00:00Z");
@@ -175,5 +188,58 @@ describe("shared limiter", () => {
     const started = Date.now();
     await Promise.all([0, 1, 2, 3, 4].map((i) => limiters[i % 2].acquire()));
     expect(Date.now() - started).toBeGreaterThanOrEqual(390);
+  });
+});
+
+describe("backup sync, by member", () => {
+  const sell = (owner: number, quantity: number) => {
+    const sale = newSale(null, quantity);
+    fake.state.sales.push(sale);
+    fake.owners.set(sale.id, owner);
+    return sale;
+  };
+  const another = async () => {
+    const id = await createMember(db, orgId);
+    const customer = randomInt(1, 1e9);
+    await db`update members set runchise_customer_id = ${customer} where id = ${id}`;
+    return { id, customer };
+  };
+
+  it("gives each member their own stamps once, reading each sale's lines once", async () => {
+    const other = await another();
+    sell(customerId, 2);
+    sell(other.customer, 3);
+    await syncByMember(db, fake.runchise, orgId, NOW);
+    await syncByMember(db, fake.runchise, orgId, NOW);
+    expect(await stamps()).toBe(2);
+    expect(await balance(db, { orgId, memberId: other.id })).toBe(3);
+    expect(fake.calls.getSale).toBe(2);
+  });
+
+  it("awards nothing when the filter is ignored", async () => {
+    await another();
+    sell(customerId, 2);
+    fake.calls.ignoreFilter = true;
+    expect(await syncByMember(db, fake.runchise, orgId, NOW)).toBe(0);
+    const [row] = await db`select count(*)::int as n from stamp_ledger where org_id = ${orgId}`;
+    expect(row.n).toBe(0);
+  });
+
+  it("takes members in turns", async () => {
+    const other = await another();
+    sell(customerId, 1);
+    sell(other.customer, 1);
+    await syncByMember(db, fake.runchise, orgId, NOW, 1);
+    await syncByMember(db, fake.runchise, orgId, new Date(NOW.getTime() + 60_000), 1);
+    expect(await stamps()).toBe(1);
+    expect(await balance(db, { orgId, memberId: other.id })).toBe(1);
+  });
+
+  it("still takes stamps back when a void list names no customer", async () => {
+    const sale = sell(customerId, 2);
+    await syncByMember(db, fake.runchise, orgId, NOW);
+    sale.status = "void";
+    await recheckVoids(db, fake.runchise, orgId, NOW);
+    expect(await stamps()).toBe(0);
   });
 });

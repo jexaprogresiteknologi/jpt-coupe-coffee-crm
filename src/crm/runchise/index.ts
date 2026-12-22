@@ -16,6 +16,11 @@ export function runchiseEnabled(env: RunchiseEnv = process.env): boolean {
   return env.RUNCHISE_ENABLED === "true" && Boolean(env.RUNCHISE_API_KEY);
 }
 
+/** `by_sale` reads all sales; `by_member` is the backup that asks per member (ADR 0006). */
+export function syncMode(env: RunchiseEnv = process.env): "by_sale" | "by_member" {
+  return env.RUNCHISE_SYNC_MODE === "by_member" ? "by_member" : "by_sale";
+}
+
 /** The outlet: RUNCHISE_LOCATION_ID, else the organisation's setting. */
 export async function locationId(db: Db, orgId: string, env: RunchiseEnv = process.env): Promise<number | null> {
   if (env.RUNCHISE_LOCATION_ID) {
