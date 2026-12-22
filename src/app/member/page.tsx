@@ -1,41 +1,99 @@
+import Link from "next/link";
 import { Suspense } from "react";
+import { Benefits } from "@/components/member/Benefits";
+import { CARD_SIZE, MemberCard } from "@/components/member/MemberCard";
+import { Heading, Loading, MemberShell } from "@/components/member/MemberShell";
+import { Progress } from "@/components/member/Progress";
 import { balance } from "@/crm/ledger";
+import { purchases, spend } from "@/crm/members/activity";
+import { getProfile } from "@/crm/members/profile";
+import { standing, TIER_NAMES } from "@/crm/tiers";
+import { getTiers } from "@/crm/tiers/store";
 import { db } from "@/db/client";
+import { date, rupiah } from "@/lib/format";
 import { requireMember } from "@/lib/member-auth";
-import { SignOutButton } from "./SignOutButton";
+import { outletTimezone } from "@/lib/timezone";
 
 export default function MemberHomePage() {
   // The session is read at request time, so the page streams in behind Suspense.
   return (
-    <Suspense fallback={<p className="p-6 text-base text-muted">Loading…</p>}>
-      <Card />
-    </Suspense>
+    <MemberShell current="/member">
+      <Suspense fallback={<Loading />}>
+        <Card />
+      </Suspense>
+    </MemberShell>
   );
 }
 
-/**
- * Minimal signed-in landing. The full card (steel design, QR, recent activity) is task E-02.
- * Stamps shown are the ledger balance, never below zero (docs/crm/04-member-app.md).
- */
 async function Card() {
   const member = await requireMember();
-  const stamps = Math.max(0, await balance(db(), { orgId: member.orgId, memberId: member.id }));
+  const who = { orgId: member.orgId, memberId: member.id };
+  const sql = db();
+  const [spent, tiers, ledger, recent, profile, timezone] = await Promise.all([
+    spend(sql, who),
+    getTiers(sql, member.orgId),
+    balance(sql, who),
+    purchases(sql, who, 3),
+    getProfile(sql, who),
+    outletTimezone(member.orgId),
+  ]);
+  const level = standing(spent, tiers);
+  const stamps = Math.max(0, ledger);
+
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-6 py-12">
+    <>
+      <h1 className="font-serif text-4xl text-ink">Hi, {member.name.split(/\s+/)[0]}</h1>
       <div>
-        <p className="font-mono text-xs uppercase tracking-widest text-muted">
-          The Regulars · Nº {String(member.memberNo).padStart(4, "0")}
+        <MemberCard tier={level.tier.id} memberNo={member.memberNo} name={member.name} stamps={stamps} />
+        <p className="mt-3 text-sm text-muted">
+          {stamps < CARD_SIZE ? `${stamps} of ${CARD_SIZE} stamps` : `${stamps} stamps, a full card`}
         </p>
-        <h1 className="mt-2 font-serif text-4xl text-ink">Hi, {member.name.split(/\s+/)[0]}</h1>
       </div>
-      <div className="rounded-lg bg-tile p-6">
-        <p className="font-mono text-xs uppercase tracking-widest text-muted">Stamps</p>
-        <p className="mt-1 font-serif text-6xl text-ink">{stamps}</p>
-      </div>
-      {!member.linked && (
-        <p className="text-base text-body">Your card will be ready at the counter shortly.</p>
+
+      <Progress spent={spent} standing={level} />
+
+      <section className="flex flex-col gap-3">
+        <Heading>Your {TIER_NAMES[level.tier.id]} benefits</Heading>
+        <Benefits items={level.tier.benefits} />
+      </section>
+      {level.next && (
+        <section className="flex flex-col gap-3 rounded-lg bg-tile p-4">
+          <Heading>At {TIER_NAMES[level.next.id]}</Heading>
+          <Benefits items={level.next.benefits} locked />
+          <Link href="/member/levels" className="min-h-11 content-center text-sm underline">
+            See all levels
+          </Link>
+        </section>
       )}
-      <SignOutButton />
-    </main>
+
+      <section className="flex flex-col gap-2 rounded-lg border border-rule p-4">
+        <Heading>At the counter</Heading>
+        {member.linked ? (
+          <>
+            <p className="text-base text-body">Tell the cashier your number.</p>
+            <p className="font-mono text-2xl tracking-wide text-ink">{profile.phone.replace("+62", "0")}</p>
+            <p className="text-sm text-muted">A QR code is coming soon.</p>
+          </>
+        ) : (
+          <p className="text-base text-body">Your card will be ready at the counter shortly.</p>
+        )}
+      </section>
+
+      <section className="flex flex-col gap-2">
+        <Heading>Recent visits</Heading>
+        {recent.length === 0 ? (
+          <p className="text-base text-muted">Your purchases will show up here.</p>
+        ) : (
+          <ul className="divide-y divide-rule">
+            {recent.map((p) => (
+              <li key={p.at.toISOString()} className="flex justify-between gap-3 py-3 text-base text-body">
+                <span>{date(p.at, timezone)}</span>
+                <span className={p.voided ? "line-through" : ""}>{rupiah(p.amount)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </section>
+    </>
   );
 }

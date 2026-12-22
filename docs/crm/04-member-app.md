@@ -8,6 +8,11 @@ like the current site, with Indonesian for the counter-facing parts where it hel
 
 ## Screens
 
+**As built (22 Dec 2026, ADR 0007):** `/member` (card styled by level, progress to the next level,
+benefits, counter number, recent visits), `/member/levels`, `/member/history`, `/member/profile` (name
+and marketing consents can be edited). Not built: QR (waits for S-03), rewards, phone check, account
+deletion, PWA manifest.
+
 | Route | Screen | Content |
 |---|---|---|
 | `/member/join` | Register | Name, email, WhatsApp number, birthday (day and month, optional), consent checkboxes, link to privacy notice |

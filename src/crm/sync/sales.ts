@@ -83,9 +83,9 @@ async function applySale(tx: Queryable, orgId: string, settings: Settings, sale:
   // A row that has earned keeps the member it earned for.
   const [row] = await tx`
     insert into runchise_sales (org_id, runchise_sale_id, sales_no, receipt_no, status, runchise_customer_id,
-                                member_id, sales_time, total_sales, applied_promo_codes, raw)
+                                member_id, sales_time, total_sales, total_refund, applied_promo_codes, raw)
     values (${orgId}, ${sale.id}, ${sale.sales_no ?? null}, ${sale.receipt_no ?? null}, ${sale.status},
-            ${customerId}, ${member?.id ?? null}, ${salesTime}, ${sale.total_sales ?? null},
+            ${customerId}, ${member?.id ?? null}, ${salesTime}, ${sale.total_sales ?? null}, ${sale.total_refund ?? 0},
             ${tx.json((sale.applied_promos ?? []) as never)}, ${tx.json(withoutPersonalData(sale) as never)})
     on conflict (org_id, runchise_sale_id) do update set
       status = excluded.status,
@@ -93,6 +93,8 @@ async function applySale(tx: Queryable, orgId: string, settings: Settings, sale:
       runchise_customer_id = coalesce(excluded.runchise_customer_id, runchise_sales.runchise_customer_id),
       member_id = case when runchise_sales.stamps_earned > 0 then runchise_sales.member_id else excluded.member_id end,
       total_sales = excluded.total_sales,
+      -- The void list may not repeat a refund already seen.
+      total_refund = greatest(excluded.total_refund, runchise_sales.total_refund),
       applied_promo_codes = excluded.applied_promo_codes,
       raw = excluded.raw,
       last_checked_at = now()

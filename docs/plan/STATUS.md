@@ -20,7 +20,7 @@ For anything tested on hardware (scanner, cashier device, phones), record the mo
 | F-04 | Member sign-in | done | 16 Dec 2026. `/api/auth/{request-code,verify,logout}` (API only; the screens came with E-01). Runchise phone format still open (S-03); `normalizePhone` only produces E.164 |
 | F-05 | Admin sign-in and shell | done | 16 Dec 2026. `/admin/login`, Today, Admin users, Audit log; `npm run admin:create-owner`. Checked live against `next start` with real sessions. Not tested on a phone/tablet |
 | E-01 | Registration and Runchise link | doing | 22 Dec 2026. Pages and accounts done. Runchise find/create/link and retry job **built, unverified** (off until `RUNCHISE_ENABLED=true`). Open: live test (S-02, S-03), welcome email (E-06), privacy notice link (L-01) |
-| E-02 | Card and QR | todo | After S-03 |
+| E-02 | Card and QR | doing | 22 Dec 2026. Card with level, stamps and recent visits. Open: QR (S-03), PWA manifest, device and Lighthouse checks |
 | E-03 | Earn rule | doing | 22 Dec 2026. Pure rule, caps and `earn-rule` command built. Open: the numbers (O1), admin screen, excluding reward lines, tiers (`docs/adr/proposals/001-tiers.md`) |
 | E-04 | Sales sync | doing | 22 Dec 2026. **Built, unverified** against a fake Runchise only; two-day window instead of a cursor (ADR 0005); backup per-member sync behind `RUNCHISE_SYNC_MODE` (ADR 0006). Open: queue the stamps-added message (E-06) |
 | E-05 | Voids, refunds and first run | doing | 22 Dec 2026. Void reversal **built, unverified**; partial refunds raise a problem for a person. Open: opening stamps (O5), webhook (S-05), negative balances in admin (A-02) |
@@ -30,13 +30,16 @@ For anything tested on hardware (scanner, cashier device, phones), record the mo
 | R-02 | Phone verification | todo | After S-07 approval |
 | R-03 | Issue and redeem codes | todo | |
 | R-04 | Expiry and cancel | todo | |
-| R-05 | History | todo | |
+| R-05 | History | done | 22 Dec 2026. `/member/history`: purchases and stamp changes in plain words |
 | R-06 | Staff pilot of redemption (M3) | todo | |
-| A-01 | Members and adjustments | todo | |
+| A-01 | Members and adjustments | doing | 22 Dec 2026. Members list, detail, stamp correction with staff limit, block. Open: relink, data export and delete |
 | A-02 | Problems and reconciliation | todo | |
-| A-03 | Today and reports | todo | |
+| A-03 | Today and reports | doing | 22 Dec 2026. Level overview. Open: the reports in `05-admin.md`, CSV export |
 | L-01 | Privacy and agreements | todo | |
 | L-02 | Production readiness | todo | |
 | L-03 | Counter materials and training | todo | |
 | L-04 | UAT | todo | |
 | L-05 | Public launch (M4) | todo | Site half prepared on branch `launch/crm-membership` (17 Dec 2026): membership button and card copy link to `/member/join`, nav has "Member sign in", waitlist route and form removed. Not merged: needs the waitlist broadcast, Runchise link (F-02/S-02), welcome email (E-06) and privacy notice (L-01) first |
+
+Loyalty levels (ADR 0007, 22 Dec 2026): built with placeholder thresholds and benefits. Open: the owner's
+numbers and benefits, and how benefits are given at the counter.

@@ -116,6 +116,9 @@ Runchise link failed, code used twice, Runchise totals that do not match ours. C
 `rate_slots` — `org_id`, `key`, `next_at`. The next free moment for a Runchise call, so web and worker
 share one request budget.
 
+`settings.tiers` (jsonb): the four levels' thresholds and benefits; null means the placeholders (ADR 0007).
+`runchise_sales.total_refund` (bigint): refunded rupiah, taken off spend.
+
 ### Rewards
 
 `rewards` — `name`, `description`, `stamp_cost`, `runchise_promo_id`, `active`, `sort`.

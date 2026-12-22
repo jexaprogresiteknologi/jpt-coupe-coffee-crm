@@ -7,7 +7,7 @@ export function SignOutButton() {
   return (
     <button
       type="button"
-      className="text-sm text-muted underline"
+      className="self-start text-sm text-muted underline"
       onClick={async () => {
         await fetch("/api/auth/admin/logout", { method: "POST" });
         router.replace("/admin/login");

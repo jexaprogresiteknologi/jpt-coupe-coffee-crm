@@ -2,6 +2,8 @@ import { db } from "@/db/client";
 import { requireAdmin } from "@/lib/admin-auth";
 
 export const metadata = { title: "Admin users" };
+// Read per visit (session and live data), so navigation here may wait for the server.
+export const instant = false;
 
 export default async function AdminUsersPage() {
   const admin = await requireAdmin("owner");

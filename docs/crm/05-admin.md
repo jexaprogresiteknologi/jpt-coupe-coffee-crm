@@ -3,6 +3,11 @@
 Lives at `coupecoffee.id/admin`. For the owner and up to a few trusted staff. Desktop and tablet
 first, usable on a phone. Sign-in by email code, only for addresses in `admin_users`.
 
+**As built (22 Dec 2026):** `/admin` (members per level, close to the next level, no purchase in 60
+days), `/admin/members` and `/:id` (search, level, spend, history, stamp correction, block),
+`/admin/levels` (owner). Not built: data export and deletion, relink, rewards, problems, reports,
+settings.
+
 ## Signing in and first setup
 
 - Sign-in is an email code, like members, but only for addresses in `admin_users` with `active`:

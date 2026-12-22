@@ -23,10 +23,35 @@ async function main() {
               ${`+62800000${String(i).padStart(4, "0")}`}, ${(i % 12) + 1}, ${(i % 28) + 1}, 'dev')
       on conflict do nothing`;
   }
-  // A few stamps for the first members, through the ledger (never by direct insert).
-  const members = await sql`select id from members where org_id = ${org.id} order by member_no limit 6`;
+  // Made-up purchases that spread the members over the four levels, each worth one stamp.
+  // [rupiah in total, visits, days since the latest visit]
+  const history = [
+    [45_000, 1, 2],
+    [150_000, 2, 5],
+    [420_000, 5, 1], // close to Silver
+    [650_000, 7, 3],
+    [1_300_000, 8, 4], // close to Gold
+    [1_800_000, 6, 1],
+    [3_600_000, 9, 2],
+    [700_000, 4, 90], // has not been back
+  ];
+  const members = await sql`select id from members where org_id = ${org.id} order by member_no limit ${history.length}`;
   for (const [i, m] of members.entries()) {
-    await earn(sql, { orgId: org.id, memberId: m.id, saleRef: `seed-sale-${i + 1}`, stamps: i + 1 });
+    const [total, visits, latest] = history[i];
+    // A stand-in customer id, so the demo member counts as linked.
+    await sql`update members set runchise_customer_id = ${900_000 + i} where id = ${m.id} and runchise_customer_id is null`;
+    for (let v = 0; v < visits; v++) {
+      const saleId = `seed-${i + 1}-${v + 1}`;
+      const each = Math.floor(total / visits);
+      const amount = v === 0 ? total - each * (visits - 1) : each;
+      const at = new Date(Date.now() - (latest + v * 9) * 86_400_000);
+      await sql`
+        insert into runchise_sales (org_id, runchise_sale_id, status, runchise_customer_id, member_id, sales_time,
+                                    total_sales, stamps_earned)
+        values (${org.id}, ${saleId}, 'ok', ${900_000 + i}, ${m.id}, ${at}, ${amount}, 1)
+        on conflict (org_id, runchise_sale_id) do nothing`;
+      await earn(sql, { orgId: org.id, memberId: m.id, saleRef: saleId, stamps: 1 });
+    }
   }
   console.info("[seed] done");
 }

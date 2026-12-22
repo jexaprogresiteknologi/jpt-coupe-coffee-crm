@@ -9,10 +9,14 @@ export const metadata: Metadata = {
   title: { default: "Admin", template: "%s · Admin" },
   robots: { index: false, follow: false },
 };
+// Read per visit (session and live data), so navigation here may wait for the server.
+export const instant = false;
 
-/** The shell: navigation filtered by role. Later tasks add Members, Rewards, Problems, Reports, Settings. */
+/** The shell: navigation filtered by role. Later tasks add Rewards, Problems, Reports, Settings. */
 const NAV = [
-  { href: "/admin", label: "Today", role: "staff" },
+  { href: "/admin", label: "Overview", role: "staff" },
+  { href: "/admin/members", label: "Members", role: "staff" },
+  { href: "/admin/levels", label: "Levels", role: "owner" },
   { href: "/admin/users", label: "Admin users", role: "owner" },
   { href: "/admin/audit", label: "Audit log", role: "owner" },
 ] as const;

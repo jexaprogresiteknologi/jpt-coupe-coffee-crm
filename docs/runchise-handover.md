@@ -40,6 +40,9 @@ Commands are for the server; in development use `npm run runchise:check` and `np
    customer attached, and within two minutes the member page shows the stamp. Then void the sale and
    check the stamp goes away.
 
+Also compare one refunded and one discounted sale with `total_sales`: member levels count
+`total_sales` less `total_refund` (ADR 0007).
+
 ## What happens when switched on
 
 - New members are linked to a Runchise customer by phone, or created there. Their name, phone and email

@@ -1,6 +1,6 @@
 # Proposal 001 — Loyalty levels (tiers)
 
-Date: 2026-12-22. Status: **open, waiting for the rules.**
+Date: 2026-12-22. Status: **decided 2026-12-22, see ADR 0007** (option A: levels on top of stamps, by spend).
 
 ## What changed
 
