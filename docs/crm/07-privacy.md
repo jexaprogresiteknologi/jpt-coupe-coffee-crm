@@ -28,6 +28,7 @@ the agreement between Coupé and JEXA before launch (task L-01).
 | Email | Sign-in, notices | While a member |
 | WhatsApp number | Identify at the counter; Runchise link; phone code | While a member |
 | Birthday (day, month, optional) | Birthday reward | While a member |
+| Purchases: date, amount, items | Stamps, level, history shown to the member and staff | Owner decides (O8) |
 | Sales linked to the member (items, time, amount) | Stamps, history, reports | As long as Coupé keeps sales records (owner decides O8) |
 | Consents and their wording version | Proof of consent | While a member, plus the retention period |
 

@@ -1,6 +1,7 @@
 # 00 — Overview
 
-Status: design baseline v1, 15 December 2026. Written before any CRM code exists.
+Status: design baseline v1, 15 December 2026, written before the code. Updated 22 December 2026 for levels
+(ADR 0007). What is built: `../plan/STATUS.md`.
 Where these documents and the code disagree later, fix whichever is wrong in the same commit.
 
 ## What we are building
@@ -13,7 +14,8 @@ A customer:
 
 1. registers on `coupecoffee.id/member`,
 2. shows a QR (their phone number) at the counter; the cashier attaches them to the bill in Runchise,
-3. collects stamps for qualifying drinks once the bill is paid,
+3. collects stamps for qualifying drinks once the bill is paid, and moves up a level (Bronze, Silver,
+   Gold, Platinum) by what they spend over 12 months,
 4. trades a full card for a reward, using a one-time code the cashier types into Runchise,
 5. gets an email (later WhatsApp) when stamps arrive, when a reward is ready, and on their birthday.
 
@@ -32,6 +34,7 @@ same site.
 | D6 | Login by email one-time code (Resend, already set up). Phone ownership is verified by WhatsApp code before the first redemption. | Proposed (O3) |
 | D7 | Customer-facing messages go by email at launch (Resend). WhatsApp follows when Meta approves the business account. | Proposed |
 | D8 | Engine code avoids the client's name and carries `org_id` on every table, so it can be lifted into a JEXA product later. Brand text lives only in UI and config. | Agreed in principle, 15 Dec 2026 |
+| D9 | Four levels by rupiah spent in the last 365 days, with stamps as the secondary reward | Agreed, 22 Dec 2026 (ADR 0007). Thresholds and benefits still to come from the owner |
 
 ## Goals for v1
 
@@ -45,7 +48,7 @@ same site.
 
 ## Not in v1
 
-Tiers, referrals, WhatsApp campaigns, win-back automation, Apple/Google Wallet passes, a native app,
+Referrals, WhatsApp campaigns, win-back automation, Apple/Google Wallet passes, a native app,
 GrabFood/GoFood/ShopeeFood orders earning stamps, multiple outlets, and any JEXA POS integration.
 They are planned in `docs/plan/phase-5-growth.md`.
 

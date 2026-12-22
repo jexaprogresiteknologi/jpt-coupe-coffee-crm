@@ -1,17 +1,80 @@
-# Coupé Coffee website
+# Coupé Coffee website and The Regulars
 
-Next.js (App Router) + Tailwind CSS v4. Single-page marketing site, responsive.
+Next.js 16 (App Router) + Tailwind CSS v4, PostgreSQL, and a background worker. Two things live here:
 
-- Content: `src/lib/menu.ts` (menu), `src/lib/site.ts` (nav, hours, address, links). Several values are placeholders (`TODO(client)`).
-- Membership: "The Regulars" CRM. The membership section links to `/member/join` and `/member/login`; the nav has a "Member sign in" link. The waitlist form and `/api/waitlist` are gone on this branch. Design: [`docs/crm`](docs/crm). History of the waitlist and the launch-day checklist: [`docs/waitlist-resend.md`](docs/waitlist-resend.md).
-- Runchise (POS): built, not yet run against the live account, and off by default. See [`docs/runchise-handover.md`](docs/runchise-handover.md).
+- **The website:** a single page (`/`). Content is in `src/lib/menu.ts` (menu) and `src/lib/site.ts` (nav, hours,
+  address, links). Several values are placeholders (`TODO(client)`).
+- **The Regulars**, the loyalty program: members at `/member`, the owner and staff at `/admin`, working with the
+  cafe's Runchise POS.
 
-## Run
+This is Next.js 16: read `node_modules/next/dist/docs/` before using framework APIs (see `AGENTS.md`).
+
+## Where it stands (22 December 2026)
+
+**Not ready for production.** Task by task: [`docs/plan/STATUS.md`](docs/plan/STATUS.md).
+
+| Area | State |
+|---|---|
+| Sign-up and sign-in by email code | Built. Real email delivery not yet tested |
+| Levels (Bronze to Platinum, by spend) and stamps | Built. Thresholds and benefits are placeholders |
+| Member pages: card, levels, history, profile | Built |
+| Admin: overview, members, stamp corrections, blocking, levels | Built |
+| Runchise: member linking, sales sync, voids | Built, **never run against the live account**, off by default |
+| Rewards and redeeming, QR code, welcome email | Not built |
+| Privacy notice, data deletion and export | Not built |
+| Backups, health check, alerts | Not built |
+
+**Branches.** `main` still has the waitlist. `launch/crm-membership` swaps it for member sign-up.
+`feature/runchise-integration` builds on that with Runchise, levels and the member area. Before deploying either
+of the last two, send the waitlist announcement ([`docs/waitlist-resend.md`](docs/waitlist-resend.md)).
+
+## Run it locally
+
+Needs Node 22 or newer and Docker.
 
 ```bash
 npm install
-npm run dev        # http://localhost:3000
-npm run build && npm run lint
+docker run -d --name coupe-demo-db -e POSTGRES_USER=crm_owner -e POSTGRES_PASSWORD=demo -e POSTGRES_DB=crm \
+  -p 127.0.0.1:55433:5432 postgres:18
+```
+
+Add to `.env` (local values only):
+
+```bash
+DATABASE_URL=postgres://crm_app:demo_app@127.0.0.1:55433/crm
+MIGRATE_DATABASE_URL=postgres://crm_owner:demo@127.0.0.1:55433/crm
+APP_DB_PASSWORD=demo_app
+SESSION_SECRET=local-demo-secret-not-for-production-0123456789
+AUTH_DEV_CODE=123456
+```
+
+So that nothing is emailed, leave `RESEND_API_KEY` and `RESEND_FROM` empty (comment them out if set). Then:
+
+```bash
+npm run db:migrate
+npm run db:seed                                     # 12 made-up members across the four levels
+npm run admin:create-owner -- owner@example.test "Demo Owner"
+npm run dev                                         # http://localhost:3000
+```
+
+Sign in with any address below and the code `123456` (development only; production ignores it).
+
+| Address | Page | Shows |
+|---|---|---|
+| `member3@example.test` | `/member/login` | Bronze, close to Silver |
+| `member5@example.test` | `/member/login` | Silver, close to Gold |
+| `member6@example.test` | `/member/login` | Gold |
+| `member7@example.test` | `/member/login` | Platinum |
+| `owner@example.test` | `/admin/login` | Admin |
+
+The worker is only needed for scheduled jobs: `npm run worker`.
+
+## Checks
+
+```bash
+npm test          # starts a throwaway database in Docker
+npm run lint
+npm run build
 ```
 
 ## Deploy (own server + Cloudflare Tunnel)
@@ -19,22 +82,30 @@ npm run build && npm run lint
 On the server (Ubuntu with Docker), in the project folder:
 
 ```bash
-cp .env.example .env          # fill in the Resend values
+cp .env.example .env    # POSTGRES_PASSWORD, APP_DB_PASSWORD, SESSION_SECRET, RESEND_API_KEY, RESEND_FROM
 echo 'TUNNEL_TOKEN=<token from Cloudflare>' > .env.tunnel
 docker compose --profile tunnel up -d --build
+
+# Once: the first owner and the organisation
+docker compose run --rm worker node dist/cli/create-owner.js you@example.com "Your Name" \
+  --org-slug coupe --org-name "Coupé Coffee"
 ```
 
-The site listens on `127.0.0.1:3000` only; the `cloudflared` container publishes it through the tunnel
-(public hostname → `http://web:3000`), so no port is opened on the server. Update with
-`git pull && docker compose --profile tunnel up -d --build`. Without `--profile tunnel` only the site starts.
+This starts the database, applies migrations, then starts the site, the worker and the tunnel. The site listens on
+`127.0.0.1:3100`; the tunnel publishes it (public hostname → `http://web:3000`), so no port is opened. Update with
+`git pull && docker compose --profile tunnel up -d --build`.
 
-Note: this is Next.js 16 — read `node_modules/next/dist/docs/` before using framework APIs (see `AGENTS.md`).
+The database lives in the `dbdata` volume. **There are no backups yet** (task L-02), and `docker compose down -v`
+deletes it.
 
-## CRM (The Regulars) — in planning
+**Runchise:** follow [`docs/runchise-handover.md`](docs/runchise-handover.md). It needs the owner's API key and a
+test sale at the counter.
 
-The loyalty program is being built in this repository, working with the cafe's Runchise POS. No CRM code exists yet.
+## Documentation
 
-- Design: [`docs/crm/00-overview.md`](docs/crm/00-overview.md) and the files after it.
-- Plan and progress: [`docs/plan/ROADMAP.md`](docs/plan/ROADMAP.md), [`docs/plan/STATUS.md`](docs/plan/STATUS.md).
-- Start with Phase 0 (spike against the live Runchise account): [`docs/plan/phase-0-spike.md`](docs/plan/phase-0-spike.md).
-- Rules for coding agents: [`CLAUDE.md`](CLAUDE.md).
+| Where | What |
+|---|---|
+| [`docs/crm/`](docs/crm/00-overview.md) | Design: overview, data, Runchise, screens, messaging, privacy, counter steps |
+| [`docs/plan/`](docs/plan/ROADMAP.md) | Roadmap, task status, the Runchise tests still to run, owner decisions |
+| [`docs/adr/`](docs/adr) | Technical decisions; `proposals/` holds questions raised |
+| [`CLAUDE.md`](CLAUDE.md) | Rules for coding agents |

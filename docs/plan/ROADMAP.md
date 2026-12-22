@@ -12,7 +12,7 @@ Progress: `STATUS.md`.
 | 2 Earn | Members register, see their card and QR, and earn stamps from real sales | `phase-1-to-4.md` | After Phase 1 | 2 weeks |
 | 3 Redeem | Rewards, codes, phone verification, history | `phase-1-to-4.md` | After Phase 2 and S-04 | 2 weeks |
 | 4 Admin and launch | Owner screens and reports, privacy, SOP, UAT, staff pilot, public launch | `phase-1-to-4.md` | After Phase 3 | 2 weeks |
-| 5 Growth | WhatsApp notices, birthday, win-back, referral, tiers, Wallet passes | `phase-5-growth.md` | After 4 weeks live | ongoing |
+| 5 Growth | WhatsApp notices, birthday, win-back, referral, Wallet passes | `phase-5-growth.md` | After 4 weeks live | ongoing |
 
 About 9 weeks from the start of Phase 1 to public launch, for one developer, if the spike shows no
 blocker. Phases 2 and 3 can overlap once the ledger exists.
@@ -50,6 +50,7 @@ At the end of each phase, a fresh review session (not the one that wrote the cod
 | O7 | Resend plan for launch volume | L-01 | Upgrade if more than 100 emails/day are expected |
 | O8 | How long sales linked to members are kept | L-01 | Same as the cafe's own sales records |
 | O9 | Who on Coupé's side owns the Meta business account and the Runchise API key | S-01, S-07 | The owner |
+| O10 | Level thresholds, what each level gives, and how staff give it at the counter | Launch | Rp 0 / 500,000 / 1,500,000 / 3,000,000 (placeholders in the code) |
 
 ## Risks
 

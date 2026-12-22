@@ -47,6 +47,8 @@ src/
 ├── crm/                   engine: no React, no Next imports, no client name
 │   ├── ledger/            stamp ledger: post, reverse, hold, release, balance
 │   ├── rules/             earn rule: which lines earn, caps
+│   ├── tiers/             levels by spend (ADR 0007)
+│   ├── sync/              Runchise sales into stamps and spend
 │   ├── rewards/           catalog, code issue, redeem, expire
 │   ├── members/           registration, phone normalisation, linking
 │   ├── runchise/          typed API client, rate limiter, mapping to our types
@@ -75,7 +77,7 @@ Rules:
 | Worker, web → Runchise | Runchise API key in server `.env` | One key for the CRM only, so its 60 requests/minute budget is not shared |
 
 No passwords anywhere. Codes are stored hashed and are single use. Every sign-in endpoint is rate
-limited per IP and per email, like the existing waitlist route.
+limited per IP and per email.
 
 ## How the main flows run
 
