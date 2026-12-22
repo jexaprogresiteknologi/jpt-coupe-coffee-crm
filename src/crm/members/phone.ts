@@ -26,3 +26,17 @@ export function normalizePhone(input: string): string | null {
   if (!/^8\d{8,11}$/.test(digits)) return null;
   return `+62${digits}`;
 }
+
+/**
+ * The ways a number might be stored in Runchise, tried in turn when searching. Which one the live
+ * account uses is spike S-03; matches are always confirmed by comparing in E.164.
+ */
+export function runchiseSearchForms(e164: string): string[] {
+  const national = e164.replace(/^\+62/, "");
+  return [`0${national}`, national, e164];
+}
+
+/** The form sent when creating a customer, next to country code 62. Unverified (S-03). */
+export function toRunchisePhone(e164: string): string {
+  return e164.replace(/^\+62/, "");
+}

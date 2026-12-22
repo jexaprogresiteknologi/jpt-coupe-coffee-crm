@@ -4,6 +4,7 @@ Next.js (App Router) + Tailwind CSS v4. Single-page marketing site, responsive.
 
 - Content: `src/lib/menu.ts` (menu), `src/lib/site.ts` (nav, hours, address, links). Several values are placeholders (`TODO(client)`).
 - Membership: "The Regulars" CRM. The membership section links to `/member/join` and `/member/login`; the nav has a "Member sign in" link. The waitlist form and `/api/waitlist` are gone on this branch. Design: [`docs/crm`](docs/crm). History of the waitlist and the launch-day checklist: [`docs/waitlist-resend.md`](docs/waitlist-resend.md).
+- Runchise (POS): built, not yet run against the live account, and off by default. See [`docs/runchise-handover.md`](docs/runchise-handover.md).
 
 ## Run
 

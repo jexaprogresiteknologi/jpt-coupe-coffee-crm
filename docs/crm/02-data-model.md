@@ -112,6 +112,9 @@ confirmed by the spike), `sales_no`,
 Runchise link failed, code used twice, Runchise totals that do not match ours. Columns: `kind`,
 `ref`, `detail`, `created_at`, `resolved_at`, `resolved_by`, `note`.
 
+`rate_slots` — `org_id`, `key`, `next_at`. The next free moment for a Runchise call, so web and worker
+share one request budget.
+
 ### Rewards
 
 `rewards` — `name`, `description`, `stamp_cost`, `runchise_promo_id`, `active`, `sort`.

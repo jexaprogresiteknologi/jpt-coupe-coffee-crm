@@ -1,16 +1,19 @@
 /**
  * POST /api/auth/register  { email, code, name, phone, birthMonth?, birthDay?, acceptTerms,
  *                            marketingEmail?, marketingWhatsapp?, trap? }
- * Creates the member once the emailed code checks out, and signs them in. The new member is not yet
- * linked to a POS customer (E-01, after F-02); the card says so.
+ * Creates the member once the emailed code checks out, and signs them in. When Runchise is switched
+ * on, the member is linked to a POS customer after the response; until then the card says so.
  */
+import { after } from "next/server";
 import { z } from "zod";
 import { withinVerifyLimits } from "@/crm/auth/member-login";
 import { SESSION_POLICY } from "@/crm/auth/sessions";
 import { errorText, log } from "@/crm/log";
+import { linkMember } from "@/crm/members/link";
 import { normalizeEmail, normalizePhone } from "@/crm/members";
 import { registerMember } from "@/crm/members/register";
 import { getOrgId } from "@/crm/org";
+import { connectRunchise, runchiseEnabled } from "@/crm/runchise";
 import { db } from "@/db/client";
 import { CONSENT_VERSION } from "@/lib/consent";
 import { clientIp, json, sameOrigin, sessionCookie } from "@/lib/http";
@@ -47,6 +50,16 @@ const MESSAGES: Record<string, string> = {
   name: "Please enter your name (up to 80 characters).",
   acceptTerms: "Please agree to the program terms and privacy notice to join.",
 };
+
+/** Best effort, after the response. The `link-members` job picks up whatever fails here. */
+async function linkNewMember(orgId: string, memberId: string) {
+  try {
+    const runchise = await connectRunchise(db(), orgId);
+    if (runchise) await linkMember(db(), runchise, { orgId, memberId });
+  } catch (err) {
+    log.warn("member link failed", { member: memberId, error: errorText(err) });
+  }
+}
 
 export async function POST(request: Request) {
   if (!sameOrigin(request)) return json({ error: "Forbidden" }, 403);
@@ -91,6 +104,7 @@ export async function POST(request: Request) {
 
     switch (result.status) {
       case "created":
+        if (runchiseEnabled()) after(() => linkNewMember(orgId, result.memberId));
         return json({ ok: true }, 200, {
           "Set-Cookie": sessionCookie(SESSION_POLICY.member.cookie, result.token, result.maxAgeSeconds),
         });
