@@ -4,7 +4,8 @@ import { linkMember, unlinkedMembers } from "../members/link";
 import { errorText, type Logger } from "../log";
 import { getOrgId } from "../org";
 import { connectRunchise, syncMode, type Runchise } from "../runchise";
-import { recheckVoids, syncByMember, syncSales } from "../sync/sales";
+import { recordRun } from "../sync/runs";
+import { recheckRecent, recheckVoids, syncByMember, syncSales } from "../sync/sales";
 import type { Job } from "./scheduler";
 
 function runchiseJob(
@@ -17,8 +18,12 @@ function runchiseJob(
     everyMs,
     async run({ db, log }) {
       const orgId = await getOrgId(db);
-      const runchise = orgId && (await connectRunchise(db, orgId));
-      if (orgId && runchise) await run({ db, log, orgId, runchise });
+      if (!orgId) return;
+      await recordRun(db, orgId, name, async () => {
+        const runchise = await connectRunchise(db, orgId);
+        if (!runchise) throw new Error("Runchise is switched on but not fully configured (location id)");
+        await run({ db, log, orgId, runchise });
+      });
     },
   };
 }
@@ -31,6 +36,10 @@ export const runchiseJobs: Job[] = [
   }),
   runchiseJob("recheck-voids", 15 * 60_000, async ({ db, orgId, runchise }) => {
     await recheckVoids(db, runchise, orgId);
+  }),
+  // Refunds made after the two-day window. The by-member backup already reads 7 days.
+  runchiseJob("recheck-recent", 6 * 3_600_000, async ({ db, orgId, runchise }) => {
+    if (syncMode() === "by_sale") await recheckRecent(db, runchise, orgId);
   }),
   runchiseJob("link-members", 2 * 60_000, async ({ db, log, orgId, runchise }) => {
     for (const memberId of await unlinkedMembers(db, orgId)) {

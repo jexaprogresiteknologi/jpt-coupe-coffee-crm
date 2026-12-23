@@ -8,7 +8,9 @@ import type { Runchise } from "../runchise";
 import { RunchiseError } from "../runchise/client";
 import { databaseLimiter } from "../runchise/limiter";
 import { SaleShape, type RunchiseCustomer } from "../runchise/api";
-import { recheckVoids, syncByMember, syncSales } from "./sales";
+import { raiseProblem } from "../problems";
+import { recordRun, syncRuns } from "./runs";
+import { dateWindows, recheckRecent, recheckVoids, syncByMember, syncSales } from "./sales";
 
 const db = appDb();
 afterAll(() => db.end());
@@ -138,6 +140,73 @@ describe("sales sync", () => {
   });
 });
 
+describe("after an outage, and late changes", () => {
+  const day = 86_400_000;
+  const later = (days: number) => new Date(NOW.getTime() + days * day);
+
+  it("cuts a long gap into windows of at most 7 days that leave no day out", () => {
+    const windows = dateWindows(later(-16), NOW, "Asia/Makassar");
+    expect(windows.map((w) => [w.startDate, w.endDate])).toEqual([
+      ["2026-12-06", "2026-12-12"],
+      ["2026-12-13", "2026-12-19"],
+      ["2026-12-20", "2026-12-22"],
+    ]);
+    expect(windows.at(-1)!.until).toEqual(NOW);
+  });
+
+  it("reads the sales made while the worker was down", async () => {
+    const asked: string[] = [];
+    const listSales = fake.runchise.api.listSales;
+    fake.runchise.api.listSales = async (q) => {
+      asked.push(q.startDate);
+      return listSales.call(fake.runchise.api, q);
+    };
+    await syncSales(db, fake.runchise, orgId, later(10));
+    // From the day before the last success, not from yesterday.
+    expect(asked[0]).toBe("2026-12-21");
+  });
+
+  it("notices a refund made days later, once, and again if more is refunded", async () => {
+    const sale = newSale(customerId, 2);
+    fake.state.sales.push(sale);
+    await syncSales(db, fake.runchise, orgId, NOW);
+    Object.assign(sale, { total_refund: "20000.0" });
+    await recheckRecent(db, fake.runchise, orgId, later(4));
+    const open = () => db`select id from sync_problems where org_id = ${orgId} and resolved_at is null`;
+    expect(await open()).toHaveLength(1);
+    await db`update sync_problems set resolved_at = now() where org_id = ${orgId}`;
+    await recheckRecent(db, fake.runchise, orgId, later(4));
+    expect(await open()).toHaveLength(0);
+    Object.assign(sale, { total_refund: "30000.0" });
+    await recheckRecent(db, fake.runchise, orgId, later(4));
+    expect(await open()).toHaveLength(1);
+  });
+
+  it("brings back a resolved link problem that is still true", async () => {
+    const problem = { orgId, kind: "duplicate_runchise_customer" as const, ref: memberId, detail: { customerIds: [1, 2] } };
+    await raiseProblem(db, problem);
+    await db`update sync_problems set resolved_at = now() where org_id = ${orgId}`;
+    await raiseProblem(db, problem);
+    expect(await db`select id from sync_problems where org_id = ${orgId} and resolved_at is null`).toHaveLength(1);
+  });
+
+  it("keeps the cashier's name in its own column only", async () => {
+    fake.state.sales.push(newSale(customerId, 1, { cashier_employee_fullname: "Kasir Satu" }));
+    await syncSales(db, fake.runchise, orgId, NOW);
+    const [row] = await db`select cashier_name, raw from runchise_sales where org_id = ${orgId}`;
+    expect(row.cashier_name).toBe("Kasir Satu");
+    expect(JSON.stringify(row.raw)).not.toContain("Kasir Satu");
+  });
+
+  it("records when a job worked and when it failed", async () => {
+    await recordRun(db, orgId, "sync-sales", async () => {});
+    await expect(recordRun(db, orgId, "sync-sales", async () => { throw new Error("boom"); })).rejects.toThrow("boom");
+    const [run] = await syncRuns(db, orgId);
+    expect(run.lastSuccessAt).toBeInstanceOf(Date);
+    expect(run.lastError).toBe("boom");
+  });
+});
+
 describe("linking", () => {
   const person = async () => {
     const national = `812${String(randomInt(0, 1e8)).padStart(8, "0")}`;
@@ -220,7 +289,7 @@ describe("backup sync, by member", () => {
     await another();
     sell(customerId, 2);
     fake.calls.ignoreFilter = true;
-    expect(await syncByMember(db, fake.runchise, orgId, NOW)).toBe(0);
+    await expect(syncByMember(db, fake.runchise, orgId, NOW)).rejects.toThrow("filter is ignored");
     const [row] = await db`select count(*)::int as n from stamp_ledger where org_id = ${orgId}`;
     expect(row.n).toBe(0);
   });

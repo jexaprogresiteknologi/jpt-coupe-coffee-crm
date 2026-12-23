@@ -36,6 +36,7 @@ export const SaleShape = z.looseObject({
   sales_no: z.string().nullish(),
   receipt_no: z.string().nullish(),
   sales_time: z.string().nullish(),
+  cashier_employee_fullname: z.string().nullish(),
   total_sales: decimal.nullish(),
   total_refund: decimal.nullish(),
   // The reference lists only customer_name on a sale. Spike S-02 must find where the id is.

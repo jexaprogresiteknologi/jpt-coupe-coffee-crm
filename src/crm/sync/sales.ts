@@ -4,7 +4,9 @@
  * Every run re-reads today and yesterday instead of following a forward cursor: the order in which
  * the summaries endpoint pages is unverified, and re-reading also catches late member links and
  * voids. Repeats are harmless because the ledger's unique key makes each sale earn once (ADR 0005).
- * Sales made before the first run never earn.
+ * After an outage it starts again from the last day it read, in windows the API accepts, and a
+ * slower job re-reads the last 7 days for refunds made late. Sales made before the first run never
+ * earn.
  *
  * `syncByMember` is the backup for when sales do not say who bought them (ADR 0006): it asks for each
  * member's sales in turn, using the API's `customer_id` filter.
@@ -22,6 +24,10 @@ import { RunchiseError } from "../runchise/client";
 import type { Runchise } from "../runchise";
 
 const MAX_PAGES = 100;
+/** The longest span the sales endpoints accept. */
+const MAX_WINDOW_DAYS = 7;
+/** After a very long outage, older sales are left to the daily totals check and a person. */
+const MAX_CATCH_UP_DAYS = 60;
 /** Members per run of the backup sync: with the other jobs, inside 50 requests a minute. */
 export const MEMBERS_PER_RUN = 25;
 /** An id no customer has. Sales returned for it mean the filter is being ignored. */
@@ -67,6 +73,45 @@ function forRule(sale: RunchiseSale): SaleForRule {
   };
 }
 
+type Window = { startDate: string; endDate: string; until: Date };
+
+/** Splits the days from `from` to `now` (outlet time) into windows, oldest first. */
+export function dateWindows(from: Date, now: Date, timeZone: string): Window[] {
+  const noon = (day: string) => Date.parse(`${day}T12:00:00Z`);
+  const text = (at: number) => new Date(at).toISOString().slice(0, 10);
+  const last = noon(localDate(now, timeZone));
+  const windows: Window[] = [];
+  for (let start = noon(localDate(from, timeZone)); start <= last; start += MAX_WINDOW_DAYS * 86_400_000) {
+    const end = Math.min(start + (MAX_WINDOW_DAYS - 1) * 86_400_000, last);
+    windows.push({ startDate: text(start), endDate: text(end), until: end === last ? now : new Date(end) });
+  }
+  return windows;
+}
+
+/**
+ * The first day to read: `days` back from now, or a day before the last success when that is older.
+ */
+function readFrom(syncedTo: Date | null, now: Date, days: number): Date {
+  const usual = daysBefore(now, days);
+  if (!syncedTo || daysBefore(syncedTo, 1) >= usual) return usual;
+  const oldest = daysBefore(now, MAX_CATCH_UP_DAYS);
+  return daysBefore(syncedTo, 1) > oldest ? daysBefore(syncedTo, 1) : oldest;
+}
+
+/** Nothing from before the CRM was switched on is read, so it never counts towards a level. */
+const notBefore = (from: Date, since: Date) => (from < daysBefore(since, 1) ? daysBefore(since, 1) : from);
+
+async function syncedTo(db: Db, orgId: string, name: string): Promise<Date | null> {
+  const [row] = await db`select last_id from sync_cursors where org_id = ${orgId} and name = ${name}`;
+  return row?.last_id ? new Date(row.last_id) : null;
+}
+
+async function markSynced(db: Db, orgId: string, name: string, until: Date): Promise<void> {
+  await db`
+    insert into sync_cursors (org_id, name, last_id) values (${orgId}, ${name}, ${until.toISOString()})
+    on conflict (org_id, name) do update set last_id = excluded.last_id, updated_at = now()`;
+}
+
 /** The response as received, without names and other personal fields the CRM does not use. */
 function withoutPersonalData(sale: RunchiseSale): Record<string, unknown> {
   return Object.fromEntries(Object.entries(sale).filter(([key]) => !PERSONAL.test(key)));
@@ -83,10 +128,12 @@ async function applySale(tx: Queryable, orgId: string, settings: Settings, sale:
   // A row that has earned keeps the member it earned for.
   const [row] = await tx`
     insert into runchise_sales (org_id, runchise_sale_id, sales_no, receipt_no, status, runchise_customer_id,
-                                member_id, sales_time, total_sales, total_refund, applied_promo_codes, raw)
+                                member_id, sales_time, total_sales, total_refund, applied_promo_codes, raw,
+                                cashier_name)
     values (${orgId}, ${sale.id}, ${sale.sales_no ?? null}, ${sale.receipt_no ?? null}, ${sale.status},
             ${customerId}, ${member?.id ?? null}, ${salesTime}, ${sale.total_sales ?? null}, ${sale.total_refund ?? 0},
-            ${tx.json((sale.applied_promos ?? []) as never)}, ${tx.json(withoutPersonalData(sale) as never)})
+            ${tx.json((sale.applied_promos ?? []) as never)}, ${tx.json(withoutPersonalData(sale) as never)},
+            ${sale.cashier_employee_fullname ?? null})
     on conflict (org_id, runchise_sale_id) do update set
       status = excluded.status,
       -- Lists read by the backup sync may not name the customer; keep what is known.
@@ -97,6 +144,7 @@ async function applySale(tx: Queryable, orgId: string, settings: Settings, sale:
       total_refund = greatest(excluded.total_refund, runchise_sales.total_refund),
       applied_promo_codes = excluded.applied_promo_codes,
       raw = excluded.raw,
+      cashier_name = coalesce(excluded.cashier_name, runchise_sales.cashier_name),
       last_checked_at = now()
     returning member_id, stamps_earned, sales_time`;
 
@@ -116,7 +164,9 @@ async function applySale(tx: Queryable, orgId: string, settings: Settings, sale:
   }
   // Which drinks a partial refund covers is not documented, so a person decides.
   if ((sale.total_refund ?? 0) > 0 && (earnedBy || member)) {
-    await raiseProblem(tx, { orgId, kind: "refund_needs_review", ref: sale.id, detail: { memberId: earnedBy ?? member.id } });
+    // The amount is part of the problem, so a second refund on the same sale is raised again.
+    const detail = { memberId: earnedBy ?? member.id, refund: sale.total_refund };
+    await raiseProblem(tx, { orgId, kind: "refund_needs_review", ref: sale.id, detail });
     return;
   }
   if (earnedBy || !member || !settings.rule) return;
@@ -151,20 +201,22 @@ async function applySale(tx: Queryable, orgId: string, settings: Settings, sale:
 const inTransaction = (db: Db, orgId: string, settings: Settings, sale: RunchiseSale) =>
   db.begin((tx) => applySale(tx, orgId, settings, sale));
 
-export async function syncSales(db: Db, runchise: Runchise, orgId: string, now = new Date()): Promise<number> {
-  const settings = await loadSettings(db, orgId, now);
-  const window = {
-    locationId: runchise.locationId,
-    startDate: localDate(daysBefore(now, 1), settings.timezone),
-    endDate: localDate(now, settings.timezone),
-  };
-  const seen = new Set<string>();
+/** Reads one window page by page. False if the page limit stopped it early. */
+async function readWindow(
+  db: Db,
+  runchise: Runchise,
+  orgId: string,
+  settings: Settings,
+  window: Window,
+  seen: Set<string>,
+): Promise<boolean> {
   let lastId: string | undefined;
   for (let page = 0; page < MAX_PAGES; page++) {
-    const sales = await runchise.api.listSales({ ...window, lastId });
+    const { startDate, endDate } = window;
+    const sales = await runchise.api.listSales({ locationId: runchise.locationId, startDate, endDate, lastId });
     // Stop at a page with nothing new, whatever page size or order the server uses.
     const fresh = sales.filter((s) => !seen.has(s.id));
-    if (fresh.length === 0) return seen.size;
+    if (fresh.length === 0) return true;
     for (const sale of fresh) {
       seen.add(sale.id);
       await inTransaction(db, orgId, settings, sale);
@@ -172,28 +224,50 @@ export async function syncSales(db: Db, runchise: Runchise, orgId: string, now =
     lastId = sales[sales.length - 1].id;
   }
   log.warn("sales sync stopped at the page limit", { pages: MAX_PAGES });
+  return false;
+}
+
+export async function syncSales(db: Db, runchise: Runchise, orgId: string, now = new Date()): Promise<number> {
+  const settings = await loadSettings(db, orgId, now);
+  const from = notBefore(readFrom(await syncedTo(db, orgId, "sales_synced_to"), now, 1), settings.since);
+  const seen = new Set<string>();
+  for (const window of dateWindows(from, now, settings.timezone)) {
+    if (!(await readWindow(db, runchise, orgId, settings, window, seen))) break;
+    // Saved window by window, so a long catch-up that fails halfway resumes where it was.
+    await markSynced(db, orgId, "sales_synced_to", window.until);
+  }
   return seen.size;
 }
 
-/** Voids of older sales (the last 7 days, the API's widest window). */
+/** Re-reads the last 7 days, for refunds and member links made after the two-day window. */
+export async function recheckRecent(db: Db, runchise: Runchise, orgId: string, now = new Date()): Promise<number> {
+  const settings = await loadSettings(db, orgId, now);
+  const seen = new Set<string>();
+  for (const window of dateWindows(notBefore(daysBefore(now, 6), settings.since), now, settings.timezone)) {
+    await readWindow(db, runchise, orgId, settings, window, seen);
+  }
+  return seen.size;
+}
+
+/** Voids of older sales (the last 7 days, and further back after an outage). */
 export async function recheckVoids(db: Db, runchise: Runchise, orgId: string, now = new Date()): Promise<number> {
   const settings = await loadSettings(db, orgId, now);
-  const window = {
-    locationId: runchise.locationId,
-    startDate: localDate(daysBefore(now, 6), settings.timezone),
-    endDate: localDate(now, settings.timezone),
-  };
+  const from = readFrom(await syncedTo(db, orgId, "voids_checked_to"), now, 6);
   const seen = new Set<string>();
-  for (let page = 1; page <= MAX_PAGES; page++) {
-    const sales = await runchise.api.listVoidSales({ ...window, page });
-    const fresh = sales.filter((s) => !seen.has(s.id) && s.status === "void");
-    if (fresh.length === 0) break;
-    for (const sale of fresh) {
-      seen.add(sale.id);
-      // Only sales already on record can have stamps to take back.
-      const [known] = await db`select 1 from runchise_sales where org_id = ${orgId} and runchise_sale_id = ${sale.id}`;
-      if (known) await inTransaction(db, orgId, settings, sale);
+  for (const { startDate, endDate, until } of dateWindows(from, now, settings.timezone)) {
+    const window = { locationId: runchise.locationId, startDate, endDate };
+    for (let page = 1; page <= MAX_PAGES; page++) {
+      const sales = await runchise.api.listVoidSales({ ...window, page });
+      const fresh = sales.filter((s) => !seen.has(s.id) && s.status === "void");
+      if (fresh.length === 0) break;
+      for (const sale of fresh) {
+        seen.add(sale.id);
+        // Only sales already on record can have stamps to take back.
+        const [known] = await db`select 1 from runchise_sales where org_id = ${orgId} and runchise_sale_id = ${sale.id}`;
+        if (known) await inTransaction(db, orgId, settings, sale);
+      }
     }
+    await markSynced(db, orgId, "voids_checked_to", until);
   }
   return seen.size;
 }
@@ -238,8 +312,8 @@ async function withLines(
 }
 
 /**
- * Backup sync: reads the last 7 days of sales for the members who have waited longest. Returns how
- * many members were read. Reads nothing if the customer filter is not honoured.
+ * Backup sync: reads the last 7 days of sales for the members who have waited longest (further back
+ * after an outage). Returns how many members were read. Fails if the customer filter is not honoured.
  */
 export async function syncByMember(
   db: Db,
@@ -249,25 +323,24 @@ export async function syncByMember(
   limit = MEMBERS_PER_RUN,
 ): Promise<number> {
   const settings = await loadSettings(db, orgId, now);
-  const window = {
-    startDate: localDate(daysBefore(now, 6), settings.timezone),
-    endDate: localDate(now, settings.timezone),
-  };
   const members = await db`
-    select id, runchise_customer_id from members
+    select id, runchise_customer_id, sales_synced_at from members
     where org_id = ${orgId} and status = 'active' and runchise_customer_id is not null
     order by sales_checked_at nulls first, created_at limit ${limit}`;
   if (members.length === 0) return 0;
-  if (!(await customerFilterWorks(runchise, window))) {
-    log.error("the customer filter is ignored by Runchise; no stamps are awarded in by_member mode");
-    return 0;
+  const recent = { startDate: localDate(daysBefore(now, 6), settings.timezone), endDate: localDate(now, settings.timezone) };
+  if (!(await customerFilterWorks(runchise, recent))) {
+    throw new Error("the customer filter is ignored by Runchise; no stamps are awarded in by_member mode");
   }
 
   for (const member of members) {
     const customerId = Number(member.runchise_customer_id);
     try {
       const seen = new Set<string>();
+      const from = notBefore(readFrom(member.sales_synced_at, now, 6), settings.since);
+      for (const { startDate, endDate } of dateWindows(from, now, settings.timezone))
       for (let page = 1; page <= MAX_PAGES; page++) {
+        const window = { startDate, endDate };
         const sales = await runchise.api.listCustomerSales({ ...window, locationId: runchise.locationId, customerId, page });
         const fresh = sales.filter((s) => !seen.has(s.id));
         if (fresh.length === 0) break;
@@ -289,6 +362,7 @@ export async function syncByMember(
           await inTransaction(db, orgId, settings, { ...complete, customer_id: customerId });
         }
       }
+      await db`update members set sales_synced_at = ${now} where org_id = ${orgId} and id = ${member.id}`;
     } catch (err) {
       log.warn("reading a member's sales failed", { member: member.id, error: errorText(err) });
     } finally {
