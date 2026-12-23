@@ -107,18 +107,20 @@ describe("check command", () => {
     reply(200, { product_categories: [{ id: 3, name: "Coffee" }] }),
     reply(200, { sale_transactions: [{ ...sale, ...extra }] }),
   ];
+  /** The daily totals and promo steps, which come last. */
+  const tail = () => [reply(200, { sales_count: 1 }), reply(200, { promos: [{ id: 7, name: "Free drink" }] })];
   const options = { locationId: 9, startDate: "2026-12-16", endDate: "2026-12-22" };
 
   it("fails loudly when a sale carries no customer id, without printing the name", async () => {
     const out: string[] = [];
-    expect(await runCheck(scripted(answers({})).client, options, (l) => out.push(l))).toBe(false);
+    expect(await runCheck(scripted([...answers({}), ...tail()]).client, options, (l) => out.push(l))).toBe(false);
     expect(out.join("\n")).toContain("no sale carries a customer id");
     expect(out.join("\n")).not.toContain("Private Person");
   });
 
   it("passes when the id and the line fields are there", async () => {
     const out: string[] = [];
-    expect(await runCheck(scripted(answers({ customer_id: 77 })).client, options, (l) => out.push(l))).toBe(true);
+    expect(await runCheck(scripted([...answers({ customer_id: 77 }), ...tail()]).client, options, (l) => out.push(l))).toBe(true);
     expect(out.join("\n")).not.toContain("Private Person");
   });
 
@@ -136,6 +138,7 @@ describe("check command", () => {
       none(),
       reply(200, { sale_transactions: forNobody }),
       reply(200, { sale_transactions: [sale] }),
+      ...(passes ? tail() : [reply(200, { sales_count: 1 }), reply(200, { promos: [] })]),
     ];
     const result = await runCheck(scripted(script).client, { ...options, phone: "081234567890" }, (l) => out.push(l));
     expect(result).toBe(passes);

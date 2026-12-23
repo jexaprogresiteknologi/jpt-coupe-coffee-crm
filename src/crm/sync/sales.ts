@@ -409,3 +409,24 @@ export async function checkTotals(db: Db, runchise: Runchise, orgId: string, now
     on conflict (org_id, name) do update set last_id = excluded.last_id, updated_at = now()`;
   return count === theirs ? "matched" : "differs";
 }
+
+/** Reads one sale a webhook pointed at. What the webhook said about it is not trusted. */
+export async function readSale(
+  db: Db,
+  runchise: Runchise,
+  orgId: string,
+  saleId: string,
+  now = new Date(),
+): Promise<"read" | "other_outlet"> {
+  const settings = await loadSettings(db, orgId, now);
+  const sale = await runchise.api.getSale(saleId);
+  const outlet = (sale as { location_id?: unknown }).location_id;
+  if (outlet != null && Number(outlet) !== runchise.locationId) return "other_outlet";
+  // A single sale may not name the customer; what the list said before still holds.
+  const [known] = await db`
+    select runchise_customer_id::text as customer from runchise_sales
+    where org_id = ${orgId} and runchise_sale_id = ${sale.id}`;
+  const customerId = sale.customer_id ?? sale.customer?.id ?? (known?.customer ? Number(known.customer) : undefined);
+  await inTransaction(db, orgId, settings, { ...sale, customer_id: customerId });
+  return "read";
+}

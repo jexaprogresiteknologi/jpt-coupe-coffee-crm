@@ -266,7 +266,8 @@ export function EditForm({ memberId, details, isOwner }: { memberId: string; det
   );
 }
 
-export function DataActions({ memberId, memberNo }: { memberId: string; memberNo: number }) {
+export function DataActions({ memberId, memberNo, canArchive }: { memberId: string; memberNo: number; canArchive: boolean }) {
+  const [archive, setArchive] = useState(false);
   const router = useRouter();
   const [confirming, setConfirming] = useState(false);
   const [error, setError] = useState("");
@@ -285,7 +286,7 @@ export function DataActions({ memberId, memberNo }: { memberId: string; memberNo
 
   async function remove() {
     setError("");
-    const res = await postJson(`/api/admin/members/${memberId}/delete`, {});
+    const res = await postJson(`/api/admin/members/${memberId}/delete`, { archive });
     if (!res.ok) return setError(res.error);
     router.replace("/admin/members");
   }
@@ -298,7 +299,14 @@ export function DataActions({ memberId, memberNo }: { memberId: string; memberNo
       {confirming ? (
         <div className="flex flex-col gap-2 rounded-lg border border-rule p-3">
           <p>Erase their personal data? Stamps and level are lost. This cannot be undone.</p>
-          <p>Also remove them in Runchise if they ask.</p>
+          {canArchive ? (
+            <label className="flex items-center gap-2">
+              <input type="checkbox" checked={archive} onChange={(e) => setArchive(e.target.checked)} className="size-4" />
+              Also deactivate them in Runchise
+            </label>
+          ) : (
+            <p>If they have a customer record in Runchise, remove it there too.</p>
+          )}
           <div className="flex gap-2">
             <button type="button" onClick={() => void remove()} className={primaryButton}>
               Delete member

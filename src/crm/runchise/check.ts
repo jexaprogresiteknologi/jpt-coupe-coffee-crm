@@ -1,10 +1,10 @@
 /**
- * Read-only comparison of the live Runchise account with what the CRM assumes (Phase 0, S-01 to S-03).
- * Writes nothing to Runchise. Prints field names, types and counts, never a customer's details.
+ * Comparison of the live Runchise account with what the CRM assumes (Phase 0, S-01 to S-03).
+ * Writes nothing to Runchise unless the write test is asked for. Prints field names, types and counts, never a customer's details.
  */
 import type { z } from "zod";
 import { normalizePhone, runchiseSearchForms } from "../members/phone";
-import { SaleList, SaleShape, unwrapSale } from "./api";
+import { createApi, SaleList, SaleShape, unwrapSale } from "./api";
 import { RunchiseError, type Client } from "./client";
 
 type Print = (line: string) => void;
@@ -43,6 +43,9 @@ export type CheckOptions = {
   endDate: string;
   phone?: string;
   saleId?: string;
+  promoId?: number;
+  /** Creates one promo code and deactivates it again. Everything else only reads. */
+  writeTest?: boolean;
 };
 
 export async function runCheck(client: Client, options: CheckOptions, print: Print): Promise<boolean> {
@@ -189,6 +192,35 @@ export async function runCheck(client: Client, options: CheckOptions, print: Pri
         if (!Array.isArray(one.sale_detail_transactions)) return fail("neither the list nor a single sale has item lines");
         print("       the list has no item lines; each new sale needs one more call");
       }
+    });
+  }
+
+  if (locationId) {
+    await step("7. Daily totals (for the nightly check)", async () => {
+      const query = { location_id: locationId, start_date: options.endDate, end_date: options.endDate };
+      const found = (await client.raw("GET", "/sale_transactions/summary", { query })) as Json;
+      if (found?.sales_count === undefined) return fail(`no "sales_count". Keys: ${Object.keys(found ?? {}).join(", ")}`);
+      print("  OK   totals are readable. Compare sales_count with the till: does it include cancelled sales?");
+    });
+  }
+
+  await step("8. Promos (for rewards entered in the cashier app)", async () => {
+    const promos = list(await client.raw("GET", "/promos"), "promos");
+    if (promos.length === 0) return print("  NOTE no promos listed; create one before trying reward codes (S-04)");
+    for (const promo of promos) print(`       promo id ${String(promo.id)}: ${String(promo.name)}`);
+  });
+
+  if (options.writeTest) {
+    await step("9. Create and deactivate one promo code (writes to Runchise)", async () => {
+      if (!options.promoId) return fail("add --promo-id <id of a test promo>");
+      const api = createApi(client);
+      const code = "RG-CHECK" + String(Date.now() % 10_000);
+      const created = await api.createPromoCode(options.promoId, code);
+      if (created.success_count !== 1) return fail("the code was not created");
+      const found = await api.findPromoCode(options.promoId, code);
+      if (found !== created.generated_ids[0]) fail("the code could not be found again by searching for it");
+      await api.deactivatePromoCode(options.promoId, created.generated_ids[0]);
+      print(`  OK   created and deactivated ${code}. Check at the till that it is refused (S-04)`);
     });
   }
 

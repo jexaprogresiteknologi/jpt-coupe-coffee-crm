@@ -8,7 +8,9 @@ export type ProblemKind =
   | "refund_needs_review"
   | "sale_customer_changed"
   | "sale_lines_unreadable"
-  | "totals_mismatch";
+  | "totals_mismatch"
+  | "reward_used_after_release"
+  | "runchise_archive_failed";
 
 /**
  * Problems about one past sale or day: once a person resolves it, it stays resolved unless the facts
@@ -19,6 +21,7 @@ const SETTLED_BY_RESOLVING: ProblemKind[] = [
   "sale_customer_changed",
   "sale_lines_unreadable",
   "totals_mismatch",
+  "reward_used_after_release",
 ];
 
 export async function raiseProblem(

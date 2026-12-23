@@ -59,6 +59,9 @@ export const unwrapSale = (body: unknown): unknown =>
 /** Totals for a span of days, at most 14. UNVERIFIED: whether `sales_count` includes voids. */
 const SalesSummary = z.looseObject({ sales_count: decimal });
 
+/** UNVERIFIED: the list key follows the same convention. */
+const PromoCodeList = z.looseObject({ promo_codes: z.array(z.looseObject({ id, code: z.string() })) });
+
 /** UNVERIFIED: the list key follows the reference's "plural key" convention. */
 const CategoryList = z.looseObject({ product_categories: z.array(z.looseObject({ id, name: z.string() })) });
 
@@ -66,6 +69,13 @@ const PromoCodeCreated = z.looseObject({
   generated_ids: z.array(id),
   success_count: z.number().int(),
 });
+
+export type CustomerChanges = {
+  name: string;
+  email: string;
+  phone_number: string;
+  phone_number_country_code: number;
+};
 
 export type NewCustomer = { name: string; phoneNumber: string; email: string };
 
@@ -159,11 +169,40 @@ export function createApi(client: Client) {
       ).sale_transactions;
     },
 
-    /** For reward codes (task R-03, not built yet). One single-use code. */
+    /** One single-use code, for rewards entered in the cashier app. */
     async createPromoCode(promoId: number, code: string) {
       return client.request("POST", `/promos/${promoId}/promo_codes`, PromoCodeCreated, {
         body: { source: "array", promo_codes: [{ code, maximum_usage: 1 }] },
       });
+    },
+
+    async findPromoCode(promoId: number, code: string): Promise<number | null> {
+      const query = { keyword: code, item_per_page: 25 };
+      const body = await client.request("GET", `/promos/${promoId}/promo_codes`, PromoCodeList, { query });
+      return body.promo_codes.find((c) => c.code === code)?.id ?? null;
+    },
+
+    /**
+     * Changes some fields of a customer. The update takes the same body as create, so the current
+     * values are read first and sent back: leaving one out might clear it (UNVERIFIED).
+     */
+    async updateCustomer(locationId: number, customerId: number, changes: CustomerChanges) {
+      const path = `/locations/${locationId}/customers/${customerId}`;
+      const { customer } = await client.request("GET", path, CustomerOne);
+      const current = customer as Record<string, unknown>;
+      const keep = ["name", "phone_number", "phone_number_country_code", "address", "city", "province", "country",
+        "postal_code", "email", "gender", "dob"];
+      const body = {
+        customer: {
+          ...Object.fromEntries(keep.filter((key) => current[key] !== undefined).map((key) => [key, current[key]])),
+          ...changes,
+        },
+      };
+      await client.raw("PATCH", path, { body });
+    },
+
+    async archiveCustomer(locationId: number, customerId: number) {
+      await client.raw("PATCH", `/locations/${locationId}/customers/${customerId}/archive`);
     },
 
     async deactivatePromoCode(promoId: number, promoCodeId: number) {

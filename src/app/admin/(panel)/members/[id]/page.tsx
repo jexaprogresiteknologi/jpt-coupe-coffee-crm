@@ -6,6 +6,7 @@ import { balance } from "@/crm/ledger";
 import { purchases, spend, stampEvents } from "@/crm/members/activity";
 import { phoneCheckCode } from "@/crm/members/phone-check";
 import { getProfile } from "@/crm/members/profile";
+import { runchiseEnabled } from "@/crm/runchise";
 import { standing, TIER_NAMES } from "@/crm/tiers";
 import { getTiers } from "@/crm/tiers/store";
 import { db } from "@/db/client";
@@ -181,7 +182,11 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
           </Panel>
           {admin.role === "owner" && (
             <Panel title="Their data">
-              <DataActions memberId={id.data} memberNo={found.member_no} />
+              <DataActions
+                memberId={id.data}
+                memberNo={found.member_no}
+                canArchive={runchiseEnabled() && Boolean(found.runchise_customer_id)}
+              />
             </Panel>
           )}
         </div>

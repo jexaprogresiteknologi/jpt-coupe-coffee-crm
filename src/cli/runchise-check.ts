@@ -1,7 +1,8 @@
 /**
- * Checks the Runchise key and what the live account returns. Reads only.
+ * Checks the Runchise key and what the live account returns. Reads only, unless --write-test is given,
+ * which creates one promo code on the test promo and deactivates it.
  *
- *   npm run runchise:check -- [--phone 0812...] [--sale <sale id>]
+ *   npm run runchise:check -- [--phone 0812...] [--sale <sale id>] [--write-test --promo-id <id>]
  *   docker compose run --rm worker node dist/cli/runchise-check.js --phone 0812...
  *
  * Needs RUNCHISE_API_KEY (and RUNCHISE_LOCATION_ID for the sales checks). Needs no database.
@@ -34,6 +35,8 @@ async function main() {
       endDate: localDate(now, timezone),
       phone: flag("--phone"),
       saleId: flag("--sale"),
+      promoId: Number(flag("--promo-id")) || undefined,
+      writeTest: process.argv.includes("--write-test"),
     },
     (line) => console.info(line),
   );

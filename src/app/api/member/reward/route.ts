@@ -1,6 +1,7 @@
 /** POST { action: "open", rewardId } | { action: "cancel" }: the member's own reward code. */
 import { z } from "zod";
 import { cancelCode, openCode, type OpenResult } from "@/crm/rewards/codes";
+import { promoIssuer } from "@/crm/rewards/pos";
 import { db } from "@/db/client";
 import { json } from "@/lib/http";
 import { memberRoute } from "@/lib/member-api";
@@ -25,12 +26,13 @@ export async function POST(request: Request) {
     if (!body.success) return json({ error: "Please reload the page and try again." }, 400);
     const who = { orgId: member.orgId, memberId: member.id };
 
+    const issuer = await promoIssuer(db(), member.orgId);
     if (body.data.action === "cancel") {
-      const result = await cancelCode(db(), who);
+      const result = await cancelCode(db(), who, { issuer });
       if (result === "used") return json({ error: "That code was already used." }, 409);
       return json({ ok: true, waiting: result === "waiting" });
     }
-    const result = await openCode(db(), who, body.data.rewardId);
+    const result = await openCode(db(), who, body.data.rewardId, { issuer });
     return result.status === "opened" ? json({ ok: true }) : json({ error: ERRORS[result.status] }, 409);
   });
 }

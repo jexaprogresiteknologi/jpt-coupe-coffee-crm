@@ -12,7 +12,7 @@ export const instant = false;
 
 /** What happened and what to do about it, in plain words. */
 function explain(p: Problem): { title: string; todo: string } {
-  const d = p.detail as { refund?: number; crm?: number; runchise?: number };
+  const d = p.detail as { refund?: number; crm?: number; runchise?: number; saleId?: string; customerId?: number };
   switch (p.kind) {
     case "duplicate_runchise_customer":
       return {
@@ -43,6 +43,16 @@ function explain(p: Problem): { title: string; todo: string } {
       return {
         title: `Sales on ${p.ref} don't add up: Runchise has ${d.runchise}, the CRM has ${d.crm}`,
         todo: "Compare the day's sales in Runchise. Tell the developer if it happens again.",
+      };
+    case "reward_used_after_release":
+      return {
+        title: `A reward code was used on sale ${d.saleId} after its stamps went back`,
+        todo: "Take the reward's stamps off on the member's page, and tell the developer.",
+      };
+    case "runchise_archive_failed":
+      return {
+        title: `Customer ${d.customerId} could not be deactivated in Runchise`,
+        todo: "The member was deleted here. Deactivate them in Runchise by hand.",
       };
     default:
       return { title: p.kind, todo: "Tell the developer." };

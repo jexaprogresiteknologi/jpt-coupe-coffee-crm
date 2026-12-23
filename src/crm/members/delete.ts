@@ -34,6 +34,7 @@ async function erase(tx: Queryable, orgId: string, memberId: string): Promise<bo
   await tx`
     update members set status = 'deleted', deleted_at = now(), name = null, email = null, phone_e164 = null,
       birth_month = null, birth_day = null, phone_verified_at = null, runchise_customer_id = null,
+      runchise_synced_hash = null,
       marketing_email_ok = false, marketing_wa_ok = false
     where org_id = ${orgId} and id = ${memberId}`;
   return true;

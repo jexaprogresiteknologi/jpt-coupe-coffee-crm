@@ -44,7 +44,7 @@ export async function editMember(db: Db, admin: AdminIdentity, memberId: string,
         // A new number is unproven, and may belong to a different Runchise customer.
         await tx`
           update members set phone_verified_at = null, runchise_customer_id = null, sales_checked_at = null,
-                             sales_synced_at = null
+                             sales_synced_at = null, runchise_synced_hash = null
           where org_id = ${admin.orgId} and id = ${memberId}`;
       }
       if (fields.includes("email")) {

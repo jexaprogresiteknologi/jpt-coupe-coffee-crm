@@ -21,7 +21,7 @@ export async function relinkMember(
       if (other) return "taken" as const;
     }
     await tx`
-      update members set runchise_customer_id = ${customerId}, sales_checked_at = null, sales_synced_at = null
+      update members set runchise_customer_id = ${customerId}, sales_checked_at = null, sales_synced_at = null, runchise_synced_hash = null
       where org_id = ${admin.orgId} and id = ${memberId}`;
     await tx`
       update sync_problems set resolved_at = now(), resolved_by = ${admin.id}, note = 'Link changed'
