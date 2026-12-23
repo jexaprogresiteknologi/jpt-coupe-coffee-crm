@@ -1,0 +1,38 @@
+# Lint, types, tests and both builds on every push. The tests need a real PostgreSQL.
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:18
+        env:
+          POSTGRES_USER: crm_owner
+          POSTGRES_PASSWORD: test
+          POSTGRES_DB: postgres
+        ports:
+          # The port src/test/env.ts expects.
+          - 55432:5432
+        options: >-
+          --health-cmd "pg_isready -U crm_owner -d postgres" --health-interval 2s --health-timeout 3s --health-retries 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build
+      # After the build, which writes the route types that tsc checks against.
+      - run: npx tsc --noEmit
+      - run: npx vitest run
+      - run: npm run build:worker
