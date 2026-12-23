@@ -24,7 +24,7 @@ const NAV: (NavItem & { role: Role })[] = [
   { href: "/admin/levels", label: "Levels", icon: "levels", role: "owner" },
   { href: "/admin/rewards", label: "Rewards", icon: "rewards", role: "owner" },
   { href: "/admin/users", label: "Admin users", icon: "users", role: "owner" },
-  { href: "/admin/integration", label: "Runchise", icon: "integration", role: "owner" },
+  { href: "/admin/integration", label: "Connections", icon: "integration", role: "owner" },
   { href: "/admin/settings", label: "Settings", icon: "settings", role: "owner" },
   { href: "/admin/audit", label: "Audit log", icon: "audit", role: "owner" },
 ];

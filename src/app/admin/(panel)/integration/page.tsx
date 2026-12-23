@@ -8,7 +8,7 @@ import { requireAdmin } from "@/lib/admin-auth";
 import { outletTimezone } from "@/lib/timezone";
 import { TestButton } from "./TestButton";
 
-export const metadata = { title: "Runchise" };
+export const metadata = { title: "Connections" };
 // Read per visit (session and live data), so navigation here may wait for the server.
 export const instant = false;
 
@@ -32,9 +32,10 @@ export default async function IntegrationPage() {
   const status = runchiseStatus();
   const when = new Intl.DateTimeFormat("en-GB", { timeZone: timezone, dateStyle: "medium", timeStyle: "short" });
   const jobs = runs.filter((r) => r.job in JOBS);
+  const mail = runs.filter((r) => r.job === "sign-in-email" || r.job === "send-messages");
   return (
     <div className="flex flex-col gap-6">
-      <PageHeader title="Runchise" description="The connection to the cashier system." />
+      <PageHeader title="Connections" description="The cashier system (Runchise) and email." />
       <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Connection" value={status.enabled ? "On" : "Off"} />
         <Stat label="API key" value={status.hasKey ? "Set" : "Not set"} />
@@ -97,6 +98,23 @@ export default async function IntegrationPage() {
           </Table>
         )}
       </Panel>
+      <div id="email">
+        <Panel title="Email" note="Sign-in codes and account notices">
+          {mail.length === 0 ? (
+            <p className="text-sm text-muted">Nothing has been sent yet.</p>
+          ) : (
+            <ul className="flex flex-col gap-1 text-sm text-body">
+              {mail.map((r) => (
+                <li key={r.job}>
+                  <span className="font-medium text-ink">{r.job === "sign-in-email" ? "Sign-in codes" : "Notices"}:</span>{" "}
+                  {r.lastSuccessAt ? `last sent ${when.format(r.lastSuccessAt)}` : "never sent"}
+                  {r.lastErrorAt ? `; last failure ${when.format(r.lastErrorAt)}: ${r.lastError}` : ""}
+                </li>
+              ))}
+            </ul>
+          )}
+        </Panel>
+      </div>
     </div>
   );
 }

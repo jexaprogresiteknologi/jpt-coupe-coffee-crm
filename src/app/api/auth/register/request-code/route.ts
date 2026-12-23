@@ -10,7 +10,7 @@ import { withinRequestLimits } from "@/crm/auth/member-login";
 import { errorText, log } from "@/crm/log";
 import { normalizeEmail } from "@/crm/members";
 import { requestRegistrationCode } from "@/crm/members/register";
-import { sendEmail } from "@/crm/messaging/email";
+import { sendSignInEmail } from "@/crm/messaging/sign-in";
 import { loginCodeEmail } from "@/crm/messaging/templates/login-code";
 import { getOrgId } from "@/crm/org";
 import { db } from "@/db/client";
@@ -46,7 +46,7 @@ export async function POST(request: Request) {
     const code = await requestRegistrationCode(sql, { orgId, email });
     after(async () => {
       const { subject, html } = loginCodeEmail({ code, minutes: CODE_MINUTES, brand });
-      await sendEmail({ to: email, subject, html });
+      await sendSignInEmail(db(), orgId, { to: email, subject, html });
     });
     return json({ ok: true });
   } catch (err) {

@@ -1,8 +1,12 @@
 /** Worker entry point: runs the scheduled jobs. Same image as the web app, different command. */
 import { closeDb, db } from "@/db/client";
-import { jobs } from "@/crm/jobs";
+import { jobs as crmJobs } from "@/crm/jobs";
+import { messageJobs } from "@/crm/jobs/messages";
 import { createScheduler } from "@/crm/jobs/scheduler";
 import { log } from "@/crm/log";
+import { brand } from "@/lib/brand";
+
+const jobs = [...crmJobs, ...messageJobs(brand)];
 
 const scheduler = createScheduler({ db: db(), jobs, log });
 scheduler.start();

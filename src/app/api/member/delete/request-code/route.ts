@@ -2,7 +2,7 @@
 import { after } from "next/server";
 import { CODE_MINUTES, issueLoginCode } from "@/crm/auth/codes";
 import { withinRequestLimits } from "@/crm/auth/member-login";
-import { sendEmail } from "@/crm/messaging/email";
+import { sendSignInEmail } from "@/crm/messaging/sign-in";
 import { deleteCodeEmail } from "@/crm/messaging/templates/delete-code";
 import { getProfile } from "@/crm/members/profile";
 import { db } from "@/db/client";
@@ -19,7 +19,7 @@ export async function POST(request: Request) {
     }
     const code = await issueLoginCode(sql, { orgId: member.orgId, email, purpose: "member" });
     after(async () => {
-      await sendEmail({ to: email, ...deleteCodeEmail({ code, minutes: CODE_MINUTES, brand }) });
+      await sendSignInEmail(sql, member.orgId, { to: email, ...deleteCodeEmail({ code, minutes: CODE_MINUTES, brand }) });
     });
     return json({ ok: true });
   });

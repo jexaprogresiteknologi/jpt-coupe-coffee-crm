@@ -30,6 +30,7 @@ async function erase(tx: Queryable, orgId: string, memberId: string): Promise<bo
   await tx`delete from sessions where subject_type = 'member' and subject_id = ${memberId}`;
   await tx`delete from login_codes where org_id = ${orgId} and email = ${member.email} and purpose <> 'admin'`;
   await tx`delete from messages where org_id = ${orgId} and member_id = ${memberId}`;
+  await tx`delete from member_levels where org_id = ${orgId} and member_id = ${memberId}`;
   await tx`
     update members set status = 'deleted', deleted_at = now(), name = null, email = null, phone_e164 = null,
       birth_month = null, birth_day = null, phone_verified_at = null, runchise_customer_id = null,

@@ -8,7 +8,7 @@ import { z } from "zod";
 import { requestMemberCode, withinRequestLimits } from "@/crm/auth/member-login";
 import { CODE_MINUTES } from "@/crm/auth/codes";
 import { errorText, log } from "@/crm/log";
-import { sendEmail } from "@/crm/messaging/email";
+import { sendSignInEmail } from "@/crm/messaging/sign-in";
 import { loginCodeEmail } from "@/crm/messaging/templates/login-code";
 import { normalizeEmail } from "@/crm/members";
 import { getOrgId } from "@/crm/org";
@@ -38,7 +38,7 @@ export async function POST(request: Request) {
     if (code) {
       after(async () => {
         const { subject, html } = loginCodeEmail({ code, minutes: CODE_MINUTES, brand });
-        await sendEmail({ to: email, subject, html });
+        await sendSignInEmail(db(), orgId, { to: email, subject, html });
       });
     }
     return json({ ok: true });

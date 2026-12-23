@@ -17,6 +17,16 @@ export function Warnings({ problems, runs, runchiseOn, now = new Date() }: {
   if (stale) {
     warnings.push({ text: "Sales are not arriving from Runchise.", href: "/admin/integration", link: "Check the connection" });
   }
+  const mail = runs.find((r) => r.job === "sign-in-email");
+  if (mail?.lastErrorAt && (!mail.lastSuccessAt || mail.lastErrorAt > mail.lastSuccessAt)) {
+    if (now.getTime() - mail.lastErrorAt.getTime() < 86_400_000) {
+      warnings.push({
+        text: "Sign-in emails are failing, so people can't get their codes.",
+        href: "/admin/integration#email",
+        link: "Details",
+      });
+    }
+  }
   if (problems > 0) {
     warnings.push({
       text: `${problems} ${problems === 1 ? "problem needs" : "problems need"} a person.`,
