@@ -9,24 +9,28 @@ Next.js 16 (App Router) + Tailwind CSS v4, PostgreSQL, and a background worker. 
 
 This is Next.js 16: read `node_modules/next/dist/docs/` before using framework APIs (see `AGENTS.md`).
 
-## Where it stands (22 December 2026)
+## Where it stands (23 December 2026)
 
-**Not ready for production.** Task by task: [`docs/plan/STATUS.md`](docs/plan/STATUS.md).
+**Not live yet.** Task by task: [`docs/plan/STATUS.md`](docs/plan/STATUS.md).
 
 | Area | State |
 |---|---|
-| Sign-up and sign-in by email code | Built. Real email delivery not yet tested |
-| Levels (Bronze to Platinum, by spend) and stamps | Built. Thresholds and benefits are placeholders |
-| Member pages: card, levels, history, profile | Built |
-| Admin: overview, members, stamp corrections, blocking, levels | Built |
-| Runchise: member linking, sales sync, voids | Built, **never run against the live account**, off by default |
-| Rewards and redeeming, QR code, welcome email | Not built |
-| Privacy notice, data deletion and export | Not built |
-| Backups, health check, alerts | Not built |
+| Sign-up, sign-in, phone number confirmation | Built. Real email delivery not yet tested |
+| Member pages: card, rewards, levels, history, profile, account deletion | Built |
+| Admin: counter, members, levels, rewards, problems, reports, settings, users, audit | Built |
+| Levels, benefits and rewards | Built. All numbers and texts are placeholders |
+| Email notices | Built. Not yet sent through Resend |
+| Runchise: linking, sales, voids, promo codes, webhooks | Built, **never run against the live account**, off by default |
+| Health check, alerts, encrypted backups | Built. No off-server copy or uptime monitor set up yet |
+| Terms and privacy notice | Drafts, not reviewed |
+| QR code, WhatsApp messages, campaigns | Not built |
 
 **Branches.** `main` still has the waitlist. `launch/crm-membership` swaps it for member sign-up.
-`feature/runchise-integration` builds on that with Runchise, levels and the member area. Before deploying either
-of the last two, send the waitlist announcement ([`docs/waitlist-resend.md`](docs/waitlist-resend.md)).
+`feature/runchise-integration` builds the CRM on top of that. Before deploying either of the last two,
+send the waitlist announcement ([`docs/waitlist-resend.md`](docs/waitlist-resend.md)).
+
+**Still needed from the owner:** the stamp rule, the rewards, the level amounts and benefits, approval of
+the terms and privacy texts, and a Runchise API key.
 
 ## Run it locally
 
@@ -67,7 +71,9 @@ Sign in with any address below and the code `123456` (development only; producti
 | `member7@example.test` | `/member/login` | Platinum |
 | `owner@example.test` | `/admin/login` | Admin |
 
-The worker is only needed for scheduled jobs: `npm run worker`.
+The worker runs the scheduled jobs (sales sync, code expiry, emails, alerts): `npm run worker`.
+
+To try redeeming: sign in as `member7`, open **Rewards**, get a code, then enter it at `/admin/counter`.
 
 ## Checks
 
@@ -82,7 +88,8 @@ npm run build
 On the server (Ubuntu with Docker), in the project folder:
 
 ```bash
-cp .env.example .env    # POSTGRES_PASSWORD, APP_DB_PASSWORD, SESSION_SECRET, RESEND_API_KEY, RESEND_FROM
+cp .env.example .env    # POSTGRES_PASSWORD, APP_DB_PASSWORD, SESSION_SECRET, RESEND_API_KEY, RESEND_FROM,
+                        # BACKUP_PASSPHRASE, ALERT_EMAIL
 echo 'TUNNEL_TOKEN=<token from Cloudflare>' > .env.tunnel
 docker compose --profile tunnel up -d --build
 
@@ -95,8 +102,9 @@ This starts the database, applies migrations, then starts the site, the worker a
 `127.0.0.1:3100`; the tunnel publishes it (public hostname → `http://web:3000`), so no port is opened. Update with
 `git pull && docker compose --profile tunnel up -d --build`.
 
-The database lives in the `dbdata` volume. **There are no backups yet** (task L-02), and `docker compose down -v`
-deletes it.
+The database lives in the `dbdata` volume, and `docker compose down -v` deletes it. A daily encrypted backup is
+written to `./backups`; copying it off the server, restoring and monitoring are in
+[`docs/runbook.md`](docs/runbook.md).
 
 **Runchise:** follow [`docs/runchise-handover.md`](docs/runchise-handover.md). It needs the owner's API key and a
 test sale at the counter.
@@ -108,4 +116,5 @@ test sale at the counter.
 | [`docs/crm/`](docs/crm/00-overview.md) | Design: overview, data, Runchise, screens, messaging, privacy, counter steps |
 | [`docs/plan/`](docs/plan/ROADMAP.md) | Roadmap, task status, the Runchise tests still to run, owner decisions |
 | [`docs/adr/`](docs/adr) | Technical decisions; `proposals/` holds questions raised |
+| [`docs/runbook.md`](docs/runbook.md) | Health, alerts, backups and restore |
 | [`CLAUDE.md`](CLAUDE.md) | Rules for coding agents |

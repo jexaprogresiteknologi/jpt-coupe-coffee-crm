@@ -3,12 +3,12 @@
 Lives at `coupecoffee.id/admin`. For the owner and up to a few trusted staff. Desktop and tablet
 first, usable on a phone. Sign-in by email code, only for addresses in `admin_users`.
 
-**As built (23 Dec 2026):** `/admin` (members, 12-month spending, not back in 60 days, unused stamps,
-spending by month, members by level, close to the next level, latest purchases), `/admin/members`
-(search, level filter, sorting, 25 per page) and `/:id` (level, history, stamp correction, block),
-`/admin/levels` (owner), `/admin/users` (list only) and `/admin/audit` in plain words. Laid out for
-desktop with a sidebar; on tablets and phones the sidebar moves to the top and wide tables drop
-columns or scroll. Not built: data export and deletion, relink, rewards, problems, reports, settings.
+**As built (23 Dec 2026, ADRs 0008-0011):** overview with warnings, `/admin/counter` (cashier and up),
+members (search, filter, detail: edit, confirm number, stamp correction, Runchise link, export, delete,
+block), levels with benefit limits, rewards, problems, reports with CSV, connections (Runchise and
+email), settings, admin users (add, role, switch off) and the audit log. Laid out for desktop with a
+sidebar. Not built: a "check promo" button on rewards, stamp expiry settings, timezone and location in
+settings (set in the database or `.env`), audit log filtering.
 
 ## Signing in and first setup
 
@@ -29,16 +29,17 @@ columns or scroll. Not built: data export and deletion, relink, rewards, problem
 
 ## Permissions
 
-| Action | owner | staff |
-|---|---|---|
-| Find members, see card and history | ✓ | ✓ |
-| Add or remove stamps (reason required) | ✓ | ✓, up to 5 per action (setting) |
-| Block or unblock a member | ✓ | |
-| Resolve sync problems | ✓ | ✓ |
-| Rewards, earn rule, settings | ✓ | |
-| Reports, CSV export | ✓ | |
-| Admin users | ✓ | |
-| Delete a member's data on request | ✓ | |
+| Action | owner | staff | cashier |
+|---|---|---|---|
+| Counter page: look up, confirm a number, give a benefit, take a code | ✓ | ✓ | ✓ |
+| Overview, members, card and history | ✓ | ✓ | |
+| Add or remove stamps (reason required) | ✓ | ✓, up to a set limit | |
+| Change a name or birthday | ✓ | ✓ | |
+| Change an email or phone number, Runchise link | ✓ | | |
+| Block, export or delete a member | ✓ | | |
+| Problems | ✓ | ✓ | |
+| Levels, rewards, settings, reports, connections | ✓ | | |
+| Admin users, audit log | ✓ | | |
 
 Every action is written to `audit_log`.
 

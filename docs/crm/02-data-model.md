@@ -116,6 +116,19 @@ Runchise link failed, code used twice, Runchise totals that do not match ours. C
 `rate_slots` — `org_id`, `key`, `next_at`. The next free moment for a Runchise call, so web and worker
 share one request budget.
 
+Added on 23 Dec 2026 (migrations 0006-0011):
+
+| Table or column | Holds |
+|---|---|
+| `sync_runs` | Last start, success and failure of each job |
+| `runchise_sales.cashier_name`, `members.sales_synced_at` | For reports and catch-up |
+| `admin_users.role` | now also `cashier` |
+| `rewards`, `reward_codes`, `benefit_uses` | ADR 0009 |
+| `settings.redeem_method` | `counter` or `runchise_promo` |
+| `consent_events` | Each consent given or withdrawn; append-only |
+| `member_levels` | Level last seen, for notices (ADR 0010) |
+| `members.runchise_synced_hash` | What was last sent to the Runchise customer |
+
 `settings.tiers` (jsonb): the four levels' thresholds and benefits; null means the placeholders (ADR 0007).
 `runchise_sales.total_refund` (bigint): refunded rupiah, taken off spend.
 

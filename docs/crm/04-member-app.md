@@ -8,10 +8,11 @@ like the current site, with Indonesian for the counter-facing parts where it hel
 
 ## Screens
 
-**As built (22 Dec 2026, ADR 0007):** `/member` (card styled by level, progress to the next level,
-benefits, counter number, recent visits), `/member/levels`, `/member/history`, `/member/profile` (name
-and marketing consents can be edited). Not built: QR (waits for S-03), rewards, phone check, account
-deletion, PWA manifest.
+**As built (23 Dec 2026):** `/member`, `/member/rewards` (the open code with a countdown sits on the
+same page), `/member/levels`, `/member/history`, `/member/profile` (name, marketing consents, delete
+account). Purchases, amounts and redeeming are hidden until the phone number is confirmed (ADR 0008).
+Outside the member area: `/terms` and `/privacy` (drafts) and `/unsubscribe`. Not built: QR (waits for
+S-03), PWA manifest, self-service change of email or phone.
 
 | Route | Screen | Content |
 |---|---|---|

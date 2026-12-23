@@ -56,6 +56,15 @@ Not collected: year of birth, gender, address, ID numbers, location.
 The Runchise customer record is Coupé's POS data; deleting it is the owner's action in Runchise when
 the member asks.
 
+## As built (23 Dec 2026)
+
+- Consents: `consent_events`, one row per choice and change. Current wording version
+  `draft-2026-12-23`; the texts at `/terms` and `/privacy` are **drafts** with open points in brackets.
+- Export: owner, from the member's page (JSON). Delete: owner from the member's page, or the member from
+  their profile with an emailed code. Both erase the personal fields, sessions, codes and queued messages.
+- Deactivating the Runchise customer on deletion is offered when the connection is on (unverified).
+- Unconfirmed phone numbers show no purchases (ADR 0008).
+
 ## Security measures
 
 - Database not reachable from the internet; only through the app containers.

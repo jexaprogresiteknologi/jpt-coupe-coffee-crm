@@ -10,6 +10,10 @@
 All messages go through the `messages` table and are sent by the worker, never from a request
 handler. A failed send is retried with backoff and never blocks earning or redeeming.
 
+**As built (23 Dec 2026, ADR 0010):** welcome, stamps added (with "enough for a reward"), reward used,
+code expired, level up and level about to drop, plus the sign-in and account-deletion codes. Not built:
+phone code by WhatsApp, birthday email, campaigns.
+
 ## Messages in v1
 
 | Template | Type | Channel | Trigger | Needs marketing consent |

@@ -35,3 +35,16 @@ Bagian bertanda **[cek]** bergantung pada hasil uji.
 - "Stempel saya tidak masuk": catat nomor struk dan nama, laporkan ke pemilik. Pemilik bisa menambah
   stempel di halaman admin dengan alasan "lupa scan".
 - Pesanan dibatalkan (void) atau di-refund: stempel ditarik otomatis. Jelaskan ke pelanggan bila bertanya.
+
+## Halaman Counter di CRM (`/admin/counter`)
+
+Kasir masuk dengan akun berperan **Cashier**, di HP atau tablet di samping layar Runchise. **[cek: uji di
+perangkat kasir yang dipakai]**
+
+- **Pelanggan menunjukkan kode hadiah:** ketik kodenya di *Reward code*, tekan **Use code**, lalu berikan
+  hadiah yang tertulis. Kalau ditolak, baca pesannya; jangan berikan hadiah.
+- **Manfaat level:** ketik nomor member atau nomor HP di *Find a member*. Tekan **Give** pada manfaat
+  yang diberikan. Manfaat bulanan dan ulang tahun hanya bisa sekali.
+- **Nomor belum dikonfirmasi:** periksa bahwa pesan WhatsApp dengan kode yang tertulis datang dari nomor
+  itu (atau pelanggan menunjukkannya di HP dengan nomor itu), lalu tekan **Confirm number**. Jangan
+  konfirmasi tanpa melihatnya.
