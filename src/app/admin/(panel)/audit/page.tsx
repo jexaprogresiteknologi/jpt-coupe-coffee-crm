@@ -19,6 +19,10 @@ const ACTIONS: Record<string, string> = {
   "levels.update": "Changed levels",
   "member.confirm_phone": "Confirmed a number",
   "member.delete": "Deleted a member",
+  "reward.create": "Added a reward",
+  "reward.update": "Changed a reward",
+  "reward.redeem": "Took a reward code",
+  "benefit.give": "Gave a benefit",
   "admin.add": "Added an admin",
   "admin.update": "Changed an admin",
 };

@@ -2,15 +2,31 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { field, primaryButton } from "@/components/admin/ui";
+import { field, primaryButton, quietButton } from "@/components/admin/ui";
 import { postJson } from "@/components/auth/form";
 import { TIER_STYLE } from "@/components/member/tier-style";
-import { TIER_NAMES, type Tier, type TierId } from "@/crm/tiers";
+import {
+  BENEFIT_LIMIT_NAMES,
+  BENEFIT_LIMITS,
+  MAX_BENEFITS,
+  TIER_NAMES,
+  type BenefitLimit,
+  type Tier,
+  type TierId,
+} from "@/crm/tiers";
 import { rupiah } from "@/lib/format";
+
+/** `id` is kept for saved rows, so editing the wording doesn't hand a benefit out again. */
+type Row = { key: string; id?: string; text: string; limit: BenefitLimit };
 
 export function LevelsForm({ tiers, counts }: { tiers: Tier[]; counts: Record<TierId, number> }) {
   const router = useRouter();
   const [amounts, setAmounts] = useState(() => tiers.map((t) => String(t.minSpend)));
+  const [rows, setRows] = useState<Row[][]>(() => tiers.map((t) => t.benefits.map((b) => ({ ...b, key: b.id }))));
+  const setLevel = (level: number, next: Row[]) => {
+    setRows(rows.map((list, i) => (i === level ? next : list)));
+    setMessage(null);
+  };
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const [saving, setSaving] = useState(false);
 
@@ -21,11 +37,7 @@ export function LevelsForm({ tiers, counts }: { tiers: Tier[]; counts: Record<Ti
       tiers: tiers.map((tier, i) => ({
         id: tier.id,
         minSpend: i === 0 ? 0 : Number(data.get(`min-${tier.id}`)),
-        // One benefit per line.
-        benefits: String(data.get(`benefits-${tier.id}`) ?? "")
-          .split("\n")
-          .map((line) => line.trim())
-          .filter(Boolean),
+        benefits: rows[i].filter((r) => r.text.trim()).map((r) => ({ id: r.id, text: r.text, limit: r.limit })),
       })),
     });
     setSaving(false);
@@ -75,15 +87,49 @@ export function LevelsForm({ tiers, counts }: { tiers: Tier[]; counts: Record<Ti
                     {i === 0 ? "Everyone starts here" : `${rupiah(Number(amounts[i]) || 0)} in 12 months`}
                   </span>
                 </label>
-                <label className="flex flex-1 flex-col gap-1 text-sm font-medium text-ink">
-                  Benefits, one per line
-                  <textarea
-                    name={`benefits-${tier.id}`}
-                    rows={8}
-                    defaultValue={tier.benefits.join("\n")}
-                    className={`${field} flex-1 font-normal leading-relaxed`}
-                  />
-                </label>
+                <div className="flex flex-1 flex-col gap-3">
+                  <p className="text-sm font-medium text-ink">Benefits</p>
+                  {rows[i].map((row, n) => {
+                    const change = (part: Partial<Row>) => setLevel(i, rows[i].map((r, j) => (j === n ? { ...r, ...part } : r)));
+                    return (
+                      <div key={row.key} className="flex flex-col gap-2 rounded-lg border border-rule bg-paper/60 p-2">
+                        <input
+                          aria-label={`${TIER_NAMES[tier.id]} benefit ${n + 1}`}
+                          value={row.text}
+                          maxLength={120}
+                          onChange={(e) => change({ text: e.target.value })}
+                          className={field}
+                        />
+                        <div className="flex gap-2">
+                          <select
+                            aria-label={`How often for ${TIER_NAMES[tier.id]} benefit ${n + 1}`}
+                            value={row.limit}
+                            onChange={(e) => change({ limit: e.target.value as BenefitLimit })}
+                            className={`${field} min-w-0 flex-1`}
+                          >
+                            {BENEFIT_LIMITS.map((limit) => (
+                              <option key={limit} value={limit}>
+                                {BENEFIT_LIMIT_NAMES[limit]}
+                              </option>
+                            ))}
+                          </select>
+                          <button type="button" className={quietButton} onClick={() => setLevel(i, rows[i].filter((_, j) => j !== n))}>
+                            Remove
+                          </button>
+                        </div>
+                      </div>
+                    );
+                  })}
+                  {rows[i].length < MAX_BENEFITS && (
+                    <button
+                      type="button"
+                      className={quietButton}
+                      onClick={() => setLevel(i, [...rows[i], { key: crypto.randomUUID(), text: "", limit: "info" }])}
+                    >
+                      Add a benefit
+                    </button>
+                  )}
+                </div>
               </div>
             </fieldset>
           );

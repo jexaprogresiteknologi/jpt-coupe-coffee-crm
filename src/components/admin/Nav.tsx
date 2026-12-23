@@ -11,6 +11,8 @@ const ICONS: Record<string, ReactNode> = {
   ),
   levels: <path d="M4 20h4v-6H4v6Zm6 0h4V9h-4v11Zm6 0h4V4h-4v16Z" />,
   users: <path d="M12 3 4 6v6c0 4.5 3.4 7.7 8 9 4.6-1.3 8-4.5 8-9V6l-8-3Zm-3 9 2 2 4-4" />,
+  rewards: <path d="M4 9h16v3H4V9Zm1 3v8h14v-8M12 9v11M12 9S10 4 7.5 5.5 9 9 12 9Zm0 0s2-5 4.5-3.5S15 9 12 9Z" />,
+  counter: <path d="M4 6h16v5H4V6Zm2 5v8h12v-8M9 15h6" />,
   audit: <path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 9h6m-6 4h6m-6-8h3" />,
 };
 

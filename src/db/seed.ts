@@ -56,6 +56,10 @@ async function main() {
   // The demo members with purchases have confirmed numbers; the others show the confirmation step.
   await sql`update members set phone_verified_at = now()
             where org_id = ${org.id} and phone_verified_at is null and runchise_customer_id is not null`;
+  await sql`
+    insert into rewards (org_id, name, stamp_cost)
+    select ${org.id}, 'Placeholder: free drink', 5
+    where not exists (select 1 from rewards where org_id = ${org.id})`;
   console.info("[seed] done");
 }
 

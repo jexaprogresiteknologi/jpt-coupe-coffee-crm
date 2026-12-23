@@ -4,11 +4,29 @@
  */
 import type { Db, Queryable } from "@/db/client";
 import { writeAudit, type AdminIdentity } from "../admin/audit";
+import { release } from "../ledger";
+
+/**
+ * Ends the member's live code. A counter code releases at once. A promo code may still work at the
+ * POS, so it is only marked: the worker deactivates it before releasing.
+ */
+async function dropCodes(tx: Queryable, orgId: string, memberId: string) {
+  const codes = await tx`
+    update reward_codes set cancel_requested_at = now()
+    where org_id = ${orgId} and member_id = ${memberId} and status in ('issuing', 'open', 'expiring')
+    returning id, method`;
+  for (const code of codes) {
+    if (code.method !== "counter") continue;
+    await release(tx, { orgId, memberId, codeId: code.id });
+    await tx`update reward_codes set status = 'cancelled', closed_at = now() where id = ${code.id}`;
+  }
+}
 
 async function erase(tx: Queryable, orgId: string, memberId: string): Promise<boolean> {
   const [member] = await tx`
     select email from members where org_id = ${orgId} and id = ${memberId} and status <> 'deleted' for update`;
   if (!member) return false;
+  await dropCodes(tx, orgId, memberId);
   await tx`delete from sessions where subject_type = 'member' and subject_id = ${memberId}`;
   await tx`delete from login_codes where org_id = ${orgId} and email = ${member.email} and purpose <> 'admin'`;
   await tx`delete from messages where org_id = ${orgId} and member_id = ${memberId}`;
