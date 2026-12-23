@@ -25,6 +25,7 @@ const ACTIONS: Record<string, string> = {
   "benefit.give": "Gave a benefit",
   "member.relink": "Changed a Runchise link",
   "problem.resolve": "Dealt with a problem",
+  "settings.update": "Changed settings",
   "admin.add": "Added an admin",
   "admin.update": "Changed an admin",
 };

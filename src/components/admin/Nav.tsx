@@ -15,6 +15,7 @@ const ICONS: Record<string, ReactNode> = {
   counter: <path d="M4 6h16v5H4V6Zm2 5v8h12v-8M9 15h6" />,
   problems: <path d="M12 4 2.5 20h19L12 4Zm0 6v4m0 3v.5" />,
   integration: <path d="M9 3v4m6-4v4M7 7h10v4a5 5 0 0 1-10 0V7Zm5 9v5" />,
+  settings: <path d="M4 7h10m4 0h2M4 17h2m4 0h10M14 4v6M6 14v6" />,
   audit: <path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 9h6m-6 4h6m-6-8h3" />,
 };
 

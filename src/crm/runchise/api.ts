@@ -59,6 +59,9 @@ export const unwrapSale = (body: unknown): unknown =>
 /** Totals for a span of days, at most 14. UNVERIFIED: whether `sales_count` includes voids. */
 const SalesSummary = z.looseObject({ sales_count: decimal });
 
+/** UNVERIFIED: the list key follows the reference's "plural key" convention. */
+const CategoryList = z.looseObject({ product_categories: z.array(z.looseObject({ id, name: z.string() })) });
+
 const PromoCodeCreated = z.looseObject({
   generated_ids: z.array(id),
   success_count: z.number().int(),
@@ -128,6 +131,12 @@ export function createApi(client: Client) {
     async salesCount(q: { locationId: number; startDate: string; endDate: string }): Promise<number> {
       const query = { location_id: q.locationId, start_date: q.startDate, end_date: q.endDate };
       return (await client.request("GET", "/sale_transactions/summary", SalesSummary, { query })).sales_count;
+    },
+
+    async listCategories(): Promise<{ id: number; name: string }[]> {
+      const query = { type: "product_category" };
+      const body = await client.request("GET", "/product_categories", CategoryList, { query });
+      return body.product_categories.map(({ id, name }) => ({ id, name }));
     },
 
     async getSale(saleId: string): Promise<RunchiseSale> {

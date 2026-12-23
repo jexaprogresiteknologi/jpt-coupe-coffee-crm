@@ -60,7 +60,23 @@ export function runchiseStatus(env: RunchiseEnv = process.env) {
   };
 }
 
-/** One read-only request, to show whether the key and outlet work. Allowed before switching on. */
+/** For a person at the screen: works before switching on, and fails quickly instead of backing off. */
+function apiForPerson(db: Db, orgId: string, env: RunchiseEnv, send: typeof fetch) {
+  return createApi(
+    createClient({
+      apiKey: env.RUNCHISE_API_KEY!,
+      baseUrl: env.RUNCHISE_BASE_URL || undefined,
+      limiter: databaseLimiter(db, orgId),
+      log,
+      fetch: send,
+      sleep: async () => {
+        throw new Error("Runchise is busy or not answering. Try again in a minute.");
+      },
+    }),
+  );
+}
+
+/** One read-only request, to show whether the key and outlet work. */
 export async function testConnection(
   db: Db,
   orgId: string,
@@ -70,21 +86,25 @@ export async function testConnection(
   if (!env.RUNCHISE_API_KEY) return { ok: false, message: "No API key is set on the server." };
   const location = await locationId(db, orgId, env);
   if (!location) return { ok: false, message: "No outlet (location id) is set on the server." };
-  const client = createClient({
-    apiKey: env.RUNCHISE_API_KEY,
-    baseUrl: env.RUNCHISE_BASE_URL || undefined,
-    limiter: databaseLimiter(db, orgId),
-    log,
-    fetch: send,
-    // A person is waiting: fail quickly instead of backing off.
-    sleep: async () => {
-      throw new Error("Runchise is busy or not answering. Try again in a minute.");
-    },
-  });
   const day = new Date().toISOString().slice(0, 10);
   try {
-    await createApi(client).listVoidSales({ locationId: location, startDate: day, endDate: day, page: 1 });
+    await apiForPerson(db, orgId, env, send).listVoidSales({ locationId: location, startDate: day, endDate: day, page: 1 });
     return { ok: true, message: "Runchise answered. The key and outlet work." };
+  } catch (err) {
+    return { ok: false, message: errorText(err) };
+  }
+}
+
+/** Product categories, for choosing which drinks earn stamps. Read-only. */
+export async function listCategories(
+  db: Db,
+  orgId: string,
+  env: RunchiseEnv = process.env,
+  send: typeof fetch = fetch,
+): Promise<{ ok: true; categories: { id: number; name: string }[] } | { ok: false; message: string }> {
+  if (!env.RUNCHISE_API_KEY) return { ok: false, message: "No API key is set on the server. Type the category ids instead." };
+  try {
+    return { ok: true, categories: await apiForPerson(db, orgId, env, send).listCategories() };
   } catch (err) {
     return { ok: false, message: errorText(err) };
   }
