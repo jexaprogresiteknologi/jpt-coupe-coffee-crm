@@ -12,7 +12,7 @@ import { db } from "@/db/client";
 import { requireAdmin } from "@/lib/admin-auth";
 import { date, memberNumber, rupiah } from "@/lib/format";
 import { outletTimezone } from "@/lib/timezone";
-import { AdjustForm, PhoneCheck, RelinkForm, StatusButton } from "./MemberActions";
+import { AdjustForm, DataActions, EditForm, PhoneCheck, RelinkForm, StatusButton } from "./MemberActions";
 
 export const metadata = { title: "Member" };
 // Read per visit (session and live data), so navigation here may wait for the server.
@@ -157,6 +157,9 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
                 </div>
               ))}
             </dl>
+            <div className="mt-3 border-t border-rule pt-3">
+              <EditForm memberId={id.data} details={profile} isOwner={admin.role === "owner"} />
+            </div>
           </Panel>
           {!found.phone_verified_at && found.status === "active" && (
             <Panel title="Confirm the number">
@@ -176,6 +179,11 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
           <Panel title="Correct stamps">
             <AdjustForm memberId={id.data} stamps={stamps} limit={admin.role === "owner" ? null : (settings[0]?.staff_adjust_limit ?? 5)} />
           </Panel>
+          {admin.role === "owner" && (
+            <Panel title="Their data">
+              <DataActions memberId={id.data} memberNo={found.member_no} />
+            </Panel>
+          )}
         </div>
       </div>
     </div>

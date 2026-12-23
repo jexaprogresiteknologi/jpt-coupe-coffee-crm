@@ -64,6 +64,11 @@ export async function registerMember(db: Db, input: RegistrationInput): Promise<
         values (${input.orgId}, ${input.name}, ${email}, ${input.phoneE164}, ${input.birthMonth ?? null},
                 ${input.birthDay ?? null}, ${input.marketingEmailOk}, ${input.marketingWaOk}, ${input.consentVersion})
         returning id`;
+      await tx`
+        insert into consent_events (org_id, member_id, kind, granted, version, source)
+        values (${input.orgId}, ${member.id}, 'terms', true, ${input.consentVersion}, 'join'),
+               (${input.orgId}, ${member.id}, 'marketing_email', ${input.marketingEmailOk}, ${input.consentVersion}, 'join'),
+               (${input.orgId}, ${member.id}, 'marketing_wa', ${input.marketingWaOk}, ${input.consentVersion}, 'join')`;
       const session = await createSession(tx as unknown as Db, {
         orgId: input.orgId,
         subjectType: "member",

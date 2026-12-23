@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { Loading, MemberShell } from "@/components/member/MemberShell";
 import { getProfile } from "@/crm/members/profile";
@@ -6,6 +7,7 @@ import { date } from "@/lib/format";
 import { requireMember } from "@/lib/member-auth";
 import { outletTimezone } from "@/lib/timezone";
 import { SignOutButton } from "../SignOutButton";
+import { DeleteAccount } from "./DeleteAccount";
 import { ProfileForm } from "./ProfileForm";
 
 export const metadata = { title: "Profile" };
@@ -48,6 +50,15 @@ async function Details() {
       </dl>
       <p className="text-sm text-muted">To change your email, phone or birthday, ask us at the counter.</p>
       <SignOutButton />
+      <p className="flex flex-wrap gap-4 text-sm text-muted">
+        <Link href="/terms" className="underline">
+          Program terms
+        </Link>
+        <Link href="/privacy" className="underline">
+          Privacy notice
+        </Link>
+      </p>
+      <DeleteAccount />
     </>
   );
 }

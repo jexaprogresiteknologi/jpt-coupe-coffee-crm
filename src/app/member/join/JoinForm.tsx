@@ -205,7 +205,17 @@ export function JoinForm() {
       <div className="flex flex-col gap-3">
         <label className="flex min-h-11 items-start gap-3 text-base text-body">
           <input type="checkbox" className={check} checked={form.acceptTerms} onChange={(e) => set("acceptTerms", e.target.checked)} />
-          <span>I agree to the program terms and privacy notice.</span>
+          <span>
+            I agree to the{" "}
+            <Link href="/terms" target="_blank" className="underline">
+              program terms
+            </Link>{" "}
+            and{" "}
+            <Link href="/privacy" target="_blank" className="underline">
+              privacy notice
+            </Link>
+            .
+          </span>
         </label>
         <label className="flex min-h-11 items-start gap-3 text-base text-body">
           <input type="checkbox" className={check} checked={form.marketingEmail} onChange={(e) => set("marketingEmail", e.target.checked)} />

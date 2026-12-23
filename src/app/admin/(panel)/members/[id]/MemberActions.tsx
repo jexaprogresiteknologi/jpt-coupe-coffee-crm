@@ -194,3 +194,126 @@ export function RelinkForm({ memberId, customerId }: { memberId: string; custome
     </form>
   );
 }
+
+type Details = { name: string; email: string; phone: string; birthMonth: number | null; birthDay: number | null };
+
+/** Sends only what changed, so staff editing a name never touch owner-only fields. */
+export function EditForm({ memberId, details, isOwner }: { memberId: string; details: Details; isOwner: boolean }) {
+  const router = useRouter();
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function save(form: HTMLFormElement) {
+    const data = new FormData(form);
+    const text = (name: string) => String(data.get(name) ?? "").trim();
+    const month = text("birthMonth") ? Number(text("birthMonth")) : null;
+    const day = text("birthDay") ? Number(text("birthDay")) : null;
+    const body = {
+      ...(text("name") !== details.name && { name: text("name") }),
+      ...(isOwner && text("email") !== details.email && { email: text("email") }),
+      ...(isOwner && text("phone") !== details.phone && { phone: text("phone") }),
+      ...((month !== details.birthMonth || day !== details.birthDay) && { birthMonth: month, birthDay: day }),
+    };
+    setMessage(null);
+    const res = await postJson(`/api/admin/members/${memberId}/edit`, body);
+    setMessage(res.ok ? { ok: true, text: "Saved." } : { ok: false, text: res.error });
+    if (res.ok) router.refresh();
+  }
+
+  const label = "flex flex-col gap-1 text-sm text-muted";
+  return (
+    <details>
+      <summary className="cursor-pointer text-sm font-medium text-ink">Change these details</summary>
+      <form
+        className="mt-3 flex flex-col gap-3"
+        onSubmit={(e) => {
+          e.preventDefault();
+          void save(e.currentTarget);
+        }}
+      >
+        <label className={label}>
+          Name
+          <input name="name" required maxLength={80} defaultValue={details.name} className={field} />
+        </label>
+        <label className={label}>
+          Email
+          <input name="email" type="email" required disabled={!isOwner} defaultValue={details.email} className={field} />
+        </label>
+        <label className={label}>
+          Phone
+          <input name="phone" type="tel" required disabled={!isOwner} defaultValue={details.phone} className={field} />
+        </label>
+        <div className="grid grid-cols-2 gap-3">
+          <label className={label}>
+            Birthday: day
+            <input name="birthDay" type="number" min={1} max={31} defaultValue={details.birthDay ?? ""} className={field} />
+          </label>
+          <label className={label}>
+            Month
+            <input name="birthMonth" type="number" min={1} max={12} defaultValue={details.birthMonth ?? ""} className={field} />
+          </label>
+        </div>
+        {isOwner && <p className="text-xs text-muted">A new phone number has to be confirmed again. A new email signs them out.</p>}
+        <button type="submit" className={`${primaryButton} self-start`}>
+          Save details
+        </button>
+        {message && (
+          <p role="status" className={`text-sm ${message.ok ? "text-body" : "text-[#8a2b1c]"}`}>
+            {message.text}
+          </p>
+        )}
+      </form>
+    </details>
+  );
+}
+
+export function DataActions({ memberId, memberNo }: { memberId: string; memberNo: number }) {
+  const router = useRouter();
+  const [confirming, setConfirming] = useState(false);
+  const [error, setError] = useState("");
+
+  async function download() {
+    setError("");
+    const res = await postJson(`/api/admin/members/${memberId}/export`, {});
+    if (!res.ok) return setError(res.error);
+    const text = JSON.stringify((res.data as { export: unknown }).export, null, 2);
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(new Blob([text], { type: "application/json" }));
+    link.download = `member-${memberNo}.json`;
+    link.click();
+    URL.revokeObjectURL(link.href);
+  }
+
+  async function remove() {
+    setError("");
+    const res = await postJson(`/api/admin/members/${memberId}/delete`, {});
+    if (!res.ok) return setError(res.error);
+    router.replace("/admin/members");
+  }
+
+  return (
+    <div className="flex flex-col items-start gap-3 text-sm text-body">
+      <button type="button" onClick={() => void download()} className={quietButton}>
+        Download their data
+      </button>
+      {confirming ? (
+        <div className="flex flex-col gap-2 rounded-lg border border-rule p-3">
+          <p>Erase their personal data? Stamps and level are lost. This cannot be undone.</p>
+          <p>Also remove them in Runchise if they ask.</p>
+          <div className="flex gap-2">
+            <button type="button" onClick={() => void remove()} className={primaryButton}>
+              Delete member
+            </button>
+            <button type="button" onClick={() => setConfirming(false)} className={quietButton}>
+              Cancel
+            </button>
+          </div>
+        </div>
+      ) : (
+        <button type="button" onClick={() => setConfirming(true)} className={quietButton}>
+          Delete member
+        </button>
+      )}
+      {error && <p className="text-[#8a2b1c]">{error}</p>}
+    </div>
+  );
+}

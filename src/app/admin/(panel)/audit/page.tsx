@@ -26,6 +26,8 @@ const ACTIONS: Record<string, string> = {
   "member.relink": "Changed a Runchise link",
   "problem.resolve": "Dealt with a problem",
   "settings.update": "Changed settings",
+  "member.edit": "Edited a member",
+  "member.export": "Downloaded a member's data",
   "admin.add": "Added an admin",
   "admin.update": "Changed an admin",
 };

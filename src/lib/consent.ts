@@ -1,6 +1,6 @@
 /**
- * Which version of the program terms and privacy notice a member accepted (stored with the member).
- * "pre-launch" marks sign-ups made before the notice exists. TODO(L-01): set the real version when the
- * privacy notice and program terms are published, and link them from the join form.
+ * Which version of the program terms and privacy notice a member accepted (stored with the member and
+ * with each consent event). The pages at /terms and /privacy are drafts.
+ * TODO(L-01): give the approved texts a new version here.
  */
-export const CONSENT_VERSION = "pre-launch";
+export const CONSENT_VERSION = "draft-2026-12-23";

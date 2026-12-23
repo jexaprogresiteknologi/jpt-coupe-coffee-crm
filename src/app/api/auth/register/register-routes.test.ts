@@ -1,5 +1,6 @@
 import { randomUUID } from "node:crypto";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { CONSENT_VERSION } from "@/lib/consent";
 import { TEST_APP_URL } from "@/test/env";
 import { appDb, createMember, createOrg } from "@/test/helpers";
 
@@ -105,7 +106,7 @@ describe("POST /api/auth/register", () => {
                             from members where org_id = ${orgId} and email = ${email}`;
       expect(m).toEqual({
         name: "Nina New", phone_e164: "+6281290001234", birth_month: 12, birth_day: 25,
-        marketing_email_ok: true, marketing_wa_ok: false, consent_version: "pre-launch",
+        marketing_email_ok: true, marketing_wa_ok: false, consent_version: CONSENT_VERSION,
       });
     } finally {
       vi.stubEnv("NODE_ENV", "test");
