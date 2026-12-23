@@ -1,10 +1,10 @@
 # Loyalty waitlist (Resend)
 
-> **Retired on branch `launch/crm-membership`.** That branch removes the waitlist form and
+> **Retired.** The code now removes the waitlist form and
 > `/api/waitlist`; the membership section links to `/member/join`. The rest of this file describes the
-> waitlist as it ran on `main` and is the launch-day checklist. Before deploying the branch: send the
+> waitlist as it ran before and is the launch-day checklist. Before deploying this code: send the
 > broadcast (steps 1-3 below; it is written in the Resend dashboard, not in code). Step 4 is already done
-> on the branch; step 5 still needs the `RESEND_SEGMENT_ID` line removed from the server `.env`, then the
+> in the code; step 5 still needs the `RESEND_SEGMENT_ID` line removed from the server `.env`, then the
 > segment and the `coupe-website` key handled in Resend. `RESEND_API_KEY` and `RESEND_FROM` stay: the CRM
 > sends its sign-in codes with them.
 

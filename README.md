@@ -25,9 +25,9 @@ This is Next.js 16: read `node_modules/next/dist/docs/` before using framework A
 | Terms and privacy notice | Drafts, not reviewed |
 | QR code, WhatsApp messages, campaigns | Not built |
 
-**Branches.** `main` still has the waitlist. `launch/crm-membership` swaps it for member sign-up.
-`feature/runchise-integration` builds the CRM on top of that. Before deploying either of the last two,
-send the waitlist announcement ([`docs/waitlist-resend.md`](docs/waitlist-resend.md)).
+**Before updating a server that still shows the waitlist:** this code has no waitlist form. Send the waitlist
+announcement first ([`docs/waitlist-resend.md`](docs/waitlist-resend.md)) and add the new `.env` values
+(see Deploy).
 
 **Still needed from the owner:** the stamp rule, the rewards, the level amounts and benefits, approval of
 the terms and privacy texts, and a Runchise API key.
@@ -36,44 +36,54 @@ the terms and privacy texts, and a Runchise API key.
 
 Needs Node 22 or newer and Docker.
 
-```bash
-npm install
-docker run -d --name coupe-demo-db -e POSTGRES_USER=crm_owner -e POSTGRES_PASSWORD=demo -e POSTGRES_DB=crm \
-  -p 127.0.0.1:55433:5432 postgres:18
-```
-
-Add to `.env` (local values only):
+### Every day
 
 ```bash
-DATABASE_URL=postgres://crm_app:demo_app@127.0.0.1:55433/crm
-MIGRATE_DATABASE_URL=postgres://crm_owner:demo@127.0.0.1:55433/crm
-APP_DB_PASSWORD=demo_app
-SESSION_SECRET=local-demo-secret-not-for-production-0123456789
-AUTH_DEV_CODE=123456
+docker start coupe-demo-db
+npm run dev
 ```
 
-So that nothing is emailed, leave `RESEND_API_KEY` and `RESEND_FROM` empty (comment them out if set). Then:
+Open the address it prints (usually http://localhost:3000). To stop: `Ctrl+C`, then `docker stop coupe-demo-db`.
 
-```bash
-npm run db:migrate
-npm run db:seed                                     # 12 made-up members across the four levels
-npm run admin:create-owner -- owner@example.test "Demo Owner"
-npm run dev                                         # http://localhost:3000
-```
-
-Sign in with any address below and the code `123456` (development only; production ignores it).
-
-| Address | Page | Shows |
+| Sign in at | Email | Shows |
 |---|---|---|
-| `member3@example.test` | `/member/login` | Bronze, close to Silver |
-| `member5@example.test` | `/member/login` | Silver, close to Gold |
-| `member6@example.test` | `/member/login` | Gold |
-| `member7@example.test` | `/member/login` | Platinum |
-| `owner@example.test` | `/admin/login` | Admin |
+| `/admin/login` | `owner@example.test` | Admin panel |
+| `/member/login` | `member3@example.test` | Bronze, close to Silver |
+| `/member/login` | `member5@example.test` | Silver, close to Gold |
+| `/member/login` | `member6@example.test` | Gold |
+| `/member/login` | `member7@example.test` | Platinum |
 
-The worker runs the scheduled jobs (sales sync, code expiry, emails, alerts): `npm run worker`.
+The code is always `123456` (development only; production ignores it).
 
-To try redeeming: sign in as `member7`, open **Rewards**, get a code, then enter it at `/admin/counter`.
+To try a reward: sign in as `member7`, open **Rewards**, get a code, then enter it at `/admin/counter`.
+
+### First time on a new machine
+
+1. Create `.env.development.local` (git ignores it). It wins over `.env`, and the empty Resend values mean
+   nothing is emailed:
+
+   ```bash
+   DATABASE_URL=postgres://crm_app:demo_app@127.0.0.1:55433/crm
+   MIGRATE_DATABASE_URL=postgres://crm_owner:demo@127.0.0.1:55433/crm
+   APP_DB_PASSWORD=demo_app
+   SESSION_SECRET=local-demo-secret-not-for-production-0123456789
+   AUTH_DEV_CODE=123456
+   RESEND_API_KEY=
+   RESEND_FROM=
+   ```
+
+2. Create the database and fill it with made-up members:
+
+   ```bash
+   npm install
+   docker run -d --name coupe-demo-db -e POSTGRES_USER=crm_owner -e POSTGRES_PASSWORD=demo -e POSTGRES_DB=crm -p 127.0.0.1:55433:5432 postgres:18
+   npm run db:migrate
+   npm run db:seed
+   npm run admin:create-owner -- owner@example.test "Demo Owner"
+   ```
+
+After pulling new code, run `npm run db:migrate` again. The scheduled jobs (sales sync, code expiry, emails,
+alerts) run only with `npm run worker`; the pages work without it.
 
 ## Checks
 
