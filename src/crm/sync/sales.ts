@@ -372,3 +372,40 @@ export async function syncByMember(
   }
   return members.length;
 }
+
+/**
+ * Compares yesterday's number of sales in Runchise with ours (docs/crm/03-runchise-integration.md,
+ * "Nightly reconciliation"). On a difference the day is read again; if it remains, a person is told.
+ * Runs once per outlet day, after 03:00.
+ */
+export async function checkTotals(db: Db, runchise: Runchise, orgId: string, now = new Date()): Promise<"matched" | "differs" | "skipped"> {
+  const settings = await loadSettings(db, orgId, now);
+  const hour = Number(new Intl.DateTimeFormat("en-GB", { timeZone: settings.timezone, hour: "2-digit", hourCycle: "h23" }).format(now));
+  if (hour < 3) return "skipped";
+  const yesterday = daysBefore(now, 1);
+  const day = localDate(yesterday, settings.timezone);
+  // Days before the first run were never read in full.
+  if (day <= localDate(settings.since, settings.timezone)) return "skipped";
+  const [done] = await db`select last_id from sync_cursors where org_id = ${orgId} and name = 'totals_checked'`;
+  if (done?.last_id === day) return "skipped";
+
+  const theirs = await runchise.api.salesCount({ locationId: runchise.locationId, startDate: day, endDate: day });
+  const ours = async () => {
+    const [r] = await db`
+      select count(*)::int as n from runchise_sales
+      where org_id = ${orgId} and status = 'ok' and (sales_time at time zone ${settings.timezone})::date = ${day}::date`;
+    return r.n as number;
+  };
+  let count = await ours();
+  if (count !== theirs) {
+    await readWindow(db, runchise, orgId, settings, { startDate: day, endDate: day, until: yesterday }, new Set());
+    count = await ours();
+  }
+  if (count !== theirs) {
+    await raiseProblem(db, { orgId, kind: "totals_mismatch", ref: day, detail: { crm: count, runchise: theirs } });
+  }
+  await db`
+    insert into sync_cursors (org_id, name, last_id) values (${orgId}, 'totals_checked', ${day})
+    on conflict (org_id, name) do update set last_id = excluded.last_id, updated_at = now()`;
+  return count === theirs ? "matched" : "differs";
+}

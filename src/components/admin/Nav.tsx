@@ -13,6 +13,8 @@ const ICONS: Record<string, ReactNode> = {
   users: <path d="M12 3 4 6v6c0 4.5 3.4 7.7 8 9 4.6-1.3 8-4.5 8-9V6l-8-3Zm-3 9 2 2 4-4" />,
   rewards: <path d="M4 9h16v3H4V9Zm1 3v8h14v-8M12 9v11M12 9S10 4 7.5 5.5 9 9 12 9Zm0 0s2-5 4.5-3.5S15 9 12 9Z" />,
   counter: <path d="M4 6h16v5H4V6Zm2 5v8h12v-8M9 15h6" />,
+  problems: <path d="M12 4 2.5 20h19L12 4Zm0 6v4m0 3v.5" />,
+  integration: <path d="M9 3v4m6-4v4M7 7h10v4a5 5 0 0 1-10 0V7Zm5 9v5" />,
   audit: <path d="M7 3h8l4 4v14H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Zm2 9h6m-6 4h6m-6-8h3" />,
 };
 

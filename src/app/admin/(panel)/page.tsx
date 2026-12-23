@@ -4,12 +4,16 @@ import { SpendChart } from "@/components/admin/SpendChart";
 import { Empty, field, LevelDot, MemberLink, Meter, PageHeader, Panel, primaryButton, Stat, Table, td, th, tr } from "@/components/admin/ui";
 import { LAPSED_DAYS, memberRows, NEARLY_PERCENT, summarise } from "@/crm/admin/members";
 import { monthlySpend, recentPurchases } from "@/crm/admin/reports";
+import { openProblemCount } from "@/crm/problems";
+import { runchiseStatus } from "@/crm/runchise";
+import { syncRuns } from "@/crm/sync/runs";
 import { standing, TIER_IDS, TIER_NAMES } from "@/crm/tiers";
 import { getTiers } from "@/crm/tiers/store";
 import { db } from "@/db/client";
 import { requireAdmin } from "@/lib/admin-auth";
 import { date, rupiah } from "@/lib/format";
 import { outletTimezone } from "@/lib/timezone";
+import { Warnings } from "./Warnings";
 
 export const metadata = { title: "Overview" };
 // Read per visit (session and live data), so navigation here may wait for the server.
@@ -21,11 +25,13 @@ export default async function AdminOverviewPage() {
   const admin = await requireAdmin("cashier");
   if (admin.role === "cashier") redirect("/admin/counter");
   const timezone = await outletTimezone(admin.orgId);
-  const [rows, tiers, months, recent] = await Promise.all([
+  const [rows, tiers, months, recent, problems, runs] = await Promise.all([
     memberRows(db(), admin.orgId),
     getTiers(db(), admin.orgId),
     monthlySpend(db(), admin.orgId, timezone),
     recentPurchases(db(), admin.orgId, LISTED),
+    openProblemCount(db(), admin.orgId),
+    syncRuns(db(), admin.orgId),
   ]);
   const summary = summarise(rows, tiers);
   const active = rows.filter((r) => r.status === "active");
@@ -46,6 +52,7 @@ export default async function AdminOverviewPage() {
           </form>
         }
       />
+      <Warnings problems={problems} runs={runs} runchiseOn={runchiseStatus().enabled} />
 
       <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Stat label="Members" value={summary.total} hint={`${summary.joinedThisWeek} joined in the last 7 days`} />

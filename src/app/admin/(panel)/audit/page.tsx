@@ -23,6 +23,8 @@ const ACTIONS: Record<string, string> = {
   "reward.update": "Changed a reward",
   "reward.redeem": "Took a reward code",
   "benefit.give": "Gave a benefit",
+  "member.relink": "Changed a Runchise link",
+  "problem.resolve": "Dealt with a problem",
   "admin.add": "Added an admin",
   "admin.update": "Changed an admin",
 };

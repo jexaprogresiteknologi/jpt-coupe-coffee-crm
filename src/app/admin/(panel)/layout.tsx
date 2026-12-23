@@ -15,14 +15,16 @@ export const metadata: Metadata = {
 // Read per visit (session and live data), so navigation here may wait for the server.
 export const instant = false;
 
-/** The shell: navigation filtered by role. Later tasks add Problems, Reports, Settings. */
+/** The shell: navigation filtered by role. Later tasks add Reports, Settings. */
 const NAV: (NavItem & { role: Role })[] = [
   { href: "/admin", label: "Overview", icon: "overview", role: "staff" },
   { href: "/admin/counter", label: "Counter", icon: "counter", role: "cashier" },
   { href: "/admin/members", label: "Members", icon: "members", role: "staff" },
+  { href: "/admin/problems", label: "Problems", icon: "problems", role: "staff" },
   { href: "/admin/levels", label: "Levels", icon: "levels", role: "owner" },
   { href: "/admin/rewards", label: "Rewards", icon: "rewards", role: "owner" },
   { href: "/admin/users", label: "Admin users", icon: "users", role: "owner" },
+  { href: "/admin/integration", label: "Runchise", icon: "integration", role: "owner" },
   { href: "/admin/audit", label: "Audit log", icon: "audit", role: "owner" },
 ];
 

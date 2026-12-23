@@ -56,6 +56,9 @@ const CustomerOne = z.looseObject({ customer: Customer });
 export const unwrapSale = (body: unknown): unknown =>
   (body as { sale_transaction?: unknown } | null | undefined)?.sale_transaction ?? body;
 
+/** Totals for a span of days, at most 14. UNVERIFIED: whether `sales_count` includes voids. */
+const SalesSummary = z.looseObject({ sales_count: decimal });
+
 const PromoCodeCreated = z.looseObject({
   generated_ids: z.array(id),
   success_count: z.number().int(),
@@ -120,6 +123,11 @@ export function createApi(client: Client) {
           },
         })
       ).sale_transactions;
+    },
+
+    async salesCount(q: { locationId: number; startDate: string; endDate: string }): Promise<number> {
+      const query = { location_id: q.locationId, start_date: q.startDate, end_date: q.endDate };
+      return (await client.request("GET", "/sale_transactions/summary", SalesSummary, { query })).sales_count;
     },
 
     async getSale(saleId: string): Promise<RunchiseSale> {

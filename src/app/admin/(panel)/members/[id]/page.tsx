@@ -12,7 +12,7 @@ import { db } from "@/db/client";
 import { requireAdmin } from "@/lib/admin-auth";
 import { date, memberNumber, rupiah } from "@/lib/format";
 import { outletTimezone } from "@/lib/timezone";
-import { AdjustForm, PhoneCheck, StatusButton } from "./MemberActions";
+import { AdjustForm, PhoneCheck, RelinkForm, StatusButton } from "./MemberActions";
 
 export const metadata = { title: "Member" };
 // Read per visit (session and live data), so navigation here may wait for the server.
@@ -166,6 +166,11 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
                 code={phoneCheckCode(id.data, profile.phone)}
                 canRelease={admin.role === "owner"}
               />
+            </Panel>
+          )}
+          {admin.role === "owner" && (
+            <Panel title="Runchise link">
+              <RelinkForm memberId={id.data} customerId={found.runchise_customer_id?.toString() ?? ""} />
             </Panel>
           )}
           <Panel title="Correct stamps">

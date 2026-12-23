@@ -5,7 +5,7 @@
  * app writes to Runchise and awards stamps only when RUNCHISE_ENABLED=true as well.
  */
 import type { Db } from "@/db/client";
-import { log } from "../log";
+import { errorText, log } from "../log";
 import { createApi, type RunchiseApi } from "./api";
 import { createClient } from "./client";
 import { databaseLimiter } from "./limiter";
@@ -48,4 +48,44 @@ export async function connectRunchise(db: Db, orgId: string, env: RunchiseEnv = 
     log,
   });
   return { api: createApi(client), locationId: location };
+}
+
+/** What the settings say, for the admin status page. Never the key itself. */
+export function runchiseStatus(env: RunchiseEnv = process.env) {
+  return {
+    enabled: runchiseEnabled(env),
+    hasKey: Boolean(env.RUNCHISE_API_KEY),
+    switchedOn: env.RUNCHISE_ENABLED === "true",
+    mode: syncMode(env),
+  };
+}
+
+/** One read-only request, to show whether the key and outlet work. Allowed before switching on. */
+export async function testConnection(
+  db: Db,
+  orgId: string,
+  env: RunchiseEnv = process.env,
+  send: typeof fetch = fetch,
+): Promise<{ ok: boolean; message: string }> {
+  if (!env.RUNCHISE_API_KEY) return { ok: false, message: "No API key is set on the server." };
+  const location = await locationId(db, orgId, env);
+  if (!location) return { ok: false, message: "No outlet (location id) is set on the server." };
+  const client = createClient({
+    apiKey: env.RUNCHISE_API_KEY,
+    baseUrl: env.RUNCHISE_BASE_URL || undefined,
+    limiter: databaseLimiter(db, orgId),
+    log,
+    fetch: send,
+    // A person is waiting: fail quickly instead of backing off.
+    sleep: async () => {
+      throw new Error("Runchise is busy or not answering. Try again in a minute.");
+    },
+  });
+  const day = new Date().toISOString().slice(0, 10);
+  try {
+    await createApi(client).listVoidSales({ locationId: location, startDate: day, endDate: day, page: 1 });
+    return { ok: true, message: "Runchise answered. The key and outlet work." };
+  } catch (err) {
+    return { ok: false, message: errorText(err) };
+  }
 }

@@ -5,7 +5,7 @@ import { errorText, type Logger } from "../log";
 import { getOrgId } from "../org";
 import { connectRunchise, syncMode, type Runchise } from "../runchise";
 import { recordRun } from "../sync/runs";
-import { recheckRecent, recheckVoids, syncByMember, syncSales } from "../sync/sales";
+import { checkTotals, recheckRecent, recheckVoids, syncByMember, syncSales } from "../sync/sales";
 import type { Job } from "./scheduler";
 
 function runchiseJob(
@@ -40,6 +40,10 @@ export const runchiseJobs: Job[] = [
   // Refunds made after the two-day window. The by-member backup already reads 7 days.
   runchiseJob("recheck-recent", 6 * 3_600_000, async ({ db, orgId, runchise }) => {
     if (syncMode() === "by_sale") await recheckRecent(db, runchise, orgId);
+  }),
+  // By-member reads only members' sales, so counts can't be compared there.
+  runchiseJob("check-totals", 3_600_000, async ({ db, orgId, runchise }) => {
+    if (syncMode() === "by_sale") await checkTotals(db, runchise, orgId);
   }),
   runchiseJob("link-members", 2 * 60_000, async ({ db, log, orgId, runchise }) => {
     for (const memberId of await unlinkedMembers(db, orgId)) {

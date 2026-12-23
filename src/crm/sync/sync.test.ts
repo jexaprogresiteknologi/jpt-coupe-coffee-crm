@@ -10,14 +10,14 @@ import { databaseLimiter } from "../runchise/limiter";
 import { SaleShape, type RunchiseCustomer } from "../runchise/api";
 import { raiseProblem } from "../problems";
 import { recordRun, syncRuns } from "./runs";
-import { dateWindows, recheckRecent, recheckVoids, syncByMember, syncSales } from "./sales";
+import { checkTotals, dateWindows, recheckRecent, recheckVoids, syncByMember, syncSales } from "./sales";
 
 const db = appDb();
 afterAll(() => db.end());
 
 /** An in-memory Runchise. Sales are served newest first, two to a page. */
 function fakeRunchise() {
-  const state = { customers: [] as RunchiseCustomer[], sales: [] as object[], created: 0, down: false };
+  const state = { customers: [] as RunchiseCustomer[], sales: [] as object[], created: 0, down: false, count: 0 };
   const parsed = () => [...state.sales].reverse().map((s) => SaleShape.parse(s));
   const owners = new Map<string, number>();
   const calls = { getSale: 0, ignoreFilter: false };
@@ -47,6 +47,9 @@ function fakeRunchise() {
       const all = parsed();
       const from = lastId ? all.findIndex((s) => s.id === lastId) + 1 : 0;
       return all.slice(from, from + 2);
+    },
+    async salesCount() {
+      return state.count;
     },
     async listVoidSales({ page }: { page: number }) {
       return page === 1 ? parsed().filter((s) => s.status === "void") : [];
@@ -310,5 +313,36 @@ describe("backup sync, by member", () => {
     sale.status = "void";
     await recheckVoids(db, fake.runchise, orgId, NOW);
     expect(await stamps()).toBe(0);
+  });
+});
+
+describe("nightly totals", () => {
+  const NEXT_DAY = new Date("2026-12-23T05:00:00Z");
+  const problems = async () =>
+    (await db`select ref, detail from sync_problems where org_id = ${orgId} and kind = 'totals_mismatch'`).map((p) => p);
+
+  it("matches, reading a missed sale first, once a day", async () => {
+    // The first run was on the 20th, so the 22nd is a whole day.
+    await db`update sync_cursors set last_id = '2026-12-20T00:00:00Z' where org_id = ${orgId} and name = 'sales_start'`;
+    fake.state.sales.push(newSale(customerId), newSale(null));
+    fake.state.count = 2;
+    expect(await checkTotals(db, fake.runchise, orgId, NEXT_DAY)).toBe("matched");
+    expect(await checkTotals(db, fake.runchise, orgId, NEXT_DAY)).toBe("skipped");
+    expect(await problems()).toEqual([]);
+  });
+
+  it("tells a person when the day still does not add up", async () => {
+    await db`update sync_cursors set last_id = '2026-12-20T00:00:00Z' where org_id = ${orgId} and name = 'sales_start'`;
+    fake.state.sales.push(newSale(customerId));
+    fake.state.count = 3;
+    expect(await checkTotals(db, fake.runchise, orgId, NEXT_DAY)).toBe("differs");
+    expect(await problems()).toMatchObject([{ ref: "2026-12-22", detail: { crm: 1, runchise: 3 } }]);
+  });
+
+  it("skips days from before the first run, and the small hours", async () => {
+    expect(await checkTotals(db, fake.runchise, orgId, NEXT_DAY)).toBe("skipped");
+    await db`update sync_cursors set last_id = '2026-12-20T00:00:00Z' where org_id = ${orgId} and name = 'sales_start'`;
+    // 02:00 in Makassar.
+    expect(await checkTotals(db, fake.runchise, orgId, new Date("2026-12-22T18:00:00Z"))).toBe("skipped");
   });
 });

@@ -158,3 +158,39 @@ export function PhoneCheck({ memberId, phone, code, canRelease }: { memberId: st
     </div>
   );
 }
+
+export function RelinkForm({ memberId, customerId }: { memberId: string; customerId: string }) {
+  const router = useRouter();
+  const [value, setValue] = useState(customerId);
+  const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function save() {
+    setMessage(null);
+    const res = await postJson(`/api/admin/members/${memberId}/relink`, { customerId: value.trim() ? Number(value) : null });
+    setMessage(res.ok ? { ok: true, text: "Saved." } : { ok: false, text: res.error });
+    if (res.ok) router.refresh();
+  }
+
+  return (
+    <form
+      className="flex flex-col items-start gap-2"
+      onSubmit={(e) => {
+        e.preventDefault();
+        void save();
+      }}
+    >
+      <label className="flex w-full flex-col gap-1 text-sm text-muted">
+        Runchise customer id (empty to look again)
+        <input type="number" min={1} value={value} onChange={(e) => setValue(e.target.value)} className={field} />
+      </label>
+      <button type="submit" className={quietButton}>
+        Save link
+      </button>
+      {message && (
+        <p role="status" className={`text-sm ${message.ok ? "text-body" : "text-[#8a2b1c]"}`}>
+          {message.text}
+        </p>
+      )}
+    </form>
+  );
+}
