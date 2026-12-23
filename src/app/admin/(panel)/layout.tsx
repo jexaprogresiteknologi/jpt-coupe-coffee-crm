@@ -1,8 +1,10 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Nav, type NavItem } from "@/components/admin/Nav";
 import { hasRole } from "@/crm/admin/guard";
 import { requireAdmin } from "@/lib/admin-auth";
+import { brand } from "@/lib/brand";
 import { SignOutButton } from "./SignOutButton";
 
 export const metadata: Metadata = {
@@ -40,9 +42,9 @@ async function Shell({ children }: { children: ReactNode }) {
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
       <aside className="walnut flex flex-col gap-4 px-4 py-4 lg:sticky lg:top-0 lg:h-dvh lg:gap-8 lg:py-6">
-        <div className="px-3">
-          <p className="font-mono text-xs uppercase tracking-widest text-sand">The Regulars</p>
-          <p className="font-serif text-2xl text-cream">Admin</p>
+        <div className="flex flex-col items-start gap-2 px-3">
+          <Link href="/admin" aria-label={`${brand.name} admin home`} className="logo-mask block h-14 w-[120px] bg-cream hover:bg-white" />
+          <p className="font-mono text-xs uppercase tracking-widest text-sand">{brand.program} · Admin</p>
         </div>
         <Nav items={items} />
         <div className="flex items-center justify-between gap-3 border-t border-white/15 px-3 pt-4 lg:mt-auto">
