@@ -1,4 +1,4 @@
-# Production-like stack: web (Next.js), worker (scheduled jobs), db (PostgreSQL), and a one-shot
+# Production-like stack: web (Next.js), worker (scheduled jobs), db (PostgreSQL), daily backups and a one-shot
 # `migrate` service that applies migrations with the owner role before web and worker start.
 #
 # Required in .env for the real stack (never committed; see .env.example). Empty values make the
@@ -50,6 +50,12 @@ services:
     ports:
       # Bound to localhost; put your reverse proxy (Caddy/nginx) in front for HTTPS.
       - "127.0.0.1:3100:3000"
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health/live').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 20s
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -58,7 +64,39 @@ services:
     build: .
     command: ["node", "dist/worker/index.js"]
     restart: unless-stopped
-    <<: *app-env
+    env_file:
+      - path: .env
+        required: false
+    environment:
+      DATABASE_URL: postgres://crm_app:${APP_DB_PASSWORD:-}@db:5432/crm
+      BACKUP_STATUS_DIR: /backups
+    volumes:
+      - ${BACKUP_DIR:-./backups}:/backups:ro
+    healthcheck:
+      test: ["CMD", "node", "-e", "process.exit(Date.now()-require('fs').statSync('/tmp/crm-worker-heartbeat').mtimeMs<180000?0:1)"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  # One encrypted database backup a day into BACKUP_DIR (default ./backups), kept 14 days. Needs
+  # BACKUP_PASSPHRASE in .env. Copy the folder off the server as well (docs/runbook.md).
+  backup:
+    image: postgres:18
+    restart: unless-stopped
+    entrypoint: ["bash", "/scripts/backup.sh", "loop"]
+    environment:
+      PGHOST: db
+      PGUSER: crm_owner
+      PGPASSWORD: ${POSTGRES_PASSWORD:-}
+      PGDATABASE: crm
+      BACKUP_PASSPHRASE: ${BACKUP_PASSPHRASE:-}
+    volumes:
+      - ./scripts:/scripts:ro
+      - ${BACKUP_DIR:-./backups}:/backups
     depends_on:
       migrate:
         condition: service_completed_successfully
