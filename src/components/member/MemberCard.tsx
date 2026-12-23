@@ -2,10 +2,23 @@ import { TIER_NAMES, type TierId } from "@/crm/tiers";
 import { memberNumber } from "@/lib/format";
 import { TIER_STYLE } from "./tier-style";
 
-/** Stamps on a full card. Placeholder until the owner decides the earn rule (O1). */
-export const CARD_SIZE = 10;
+/** Above this, dots would not fit on the card, so the count is written out. */
+const MOST_DOTS = 20;
 
-export function MemberCard({ tier, memberNo, name, stamps }: { tier: TierId; memberNo: number; name: string; stamps: number }) {
+export function MemberCard({
+  tier,
+  memberNo,
+  name,
+  stamps,
+  size,
+}: {
+  tier: TierId;
+  memberNo: number;
+  name: string;
+  stamps: number;
+  /** Stamps on a full card: the price of the cheapest reward. */
+  size: number;
+}) {
   const style = TIER_STYLE[tier];
   return (
     <div
@@ -21,15 +34,21 @@ export function MemberCard({ tier, memberNo, name, stamps }: { tier: TierId; mem
           {memberNumber(memberNo)}
         </div>
       </div>
-      <div className="relative flex gap-1.5" role="img" aria-label={`${stamps} stamps`}>
-        {Array.from({ length: CARD_SIZE }, (_, i) => (
-          <span
-            key={i}
-            className="aspect-square flex-1 rounded-full border-[1.5px]"
-            style={{ borderColor: style.dot, background: i < stamps ? style.dot : "transparent", opacity: i < stamps ? 1 : 0.45 }}
-          />
-        ))}
-      </div>
+      {size > MOST_DOTS ? (
+        <p className="relative font-serif text-3xl">
+          {stamps} / {size} stamps
+        </p>
+      ) : (
+        <div className="relative grid grid-cols-10 gap-1.5" role="img" aria-label={`${stamps} of ${size} stamps`}>
+          {Array.from({ length: size }, (_, i) => (
+            <span
+              key={i}
+              className="aspect-square rounded-full border-[1.5px]"
+              style={{ borderColor: style.dot, background: i < stamps ? style.dot : "transparent", opacity: i < stamps ? 1 : 0.45 }}
+            />
+          ))}
+        </div>
+      )}
       <div className="relative flex items-end justify-between gap-3">
         <span className="truncate text-base font-semibold">{name}</span>
         <span className="font-serif text-3xl leading-none">{TIER_NAMES[tier]}</span>

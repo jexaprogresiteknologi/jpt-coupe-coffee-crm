@@ -2,13 +2,15 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { ConfirmNumber } from "@/components/member/ConfirmNumber";
 import { Benefits } from "@/components/member/Benefits";
-import { CARD_SIZE, MemberCard } from "@/components/member/MemberCard";
+import { MemberCard } from "@/components/member/MemberCard";
 import { Heading, Loading, MemberShell } from "@/components/member/MemberShell";
 import { Progress } from "@/components/member/Progress";
 import { balance } from "@/crm/ledger";
 import { phoneCheckCode } from "@/crm/members/phone-check";
 import { getProfile } from "@/crm/members/profile";
 import { memberActivity } from "@/crm/members/view";
+import { memberBenefits } from "@/crm/rewards/benefits";
+import { cardSize } from "@/crm/rewards/catalog";
 import { standing, TIER_NAMES } from "@/crm/tiers";
 import { getTiers } from "@/crm/tiers/store";
 import { db } from "@/db/client";
@@ -31,24 +33,33 @@ async function Card() {
   const member = await requireMember();
   const who = { orgId: member.orgId, memberId: member.id };
   const sql = db();
-  const [activity, tiers, ledger, profile, timezone] = await Promise.all([
+  const [activity, tiers, ledger, profile, timezone, size, given] = await Promise.all([
     memberActivity(sql, who, 3),
     getTiers(sql, member.orgId),
     balance(sql, who),
     getProfile(sql, who),
     outletTimezone(member.orgId),
+    cardSize(sql, member.orgId),
+    memberBenefits(sql, who),
   ]);
   const { spent, confirmed, purchases: recent } = activity;
   const level = standing(spent, tiers);
   const stamps = Math.max(0, ledger);
+  const used = new Set(given.benefits.filter((b) => b.state === "used").map((b) => b.id));
 
   return (
     <>
       <h1 className="font-serif text-4xl text-ink">Hi, {member.name.split(/\s+/)[0]}</h1>
       <div>
-        <MemberCard tier={level.tier.id} memberNo={member.memberNo} name={member.name} stamps={stamps} />
+        <MemberCard tier={level.tier.id} memberNo={member.memberNo} name={member.name} stamps={stamps} size={size} />
         <p className="mt-3 text-sm text-muted">
-          {stamps < CARD_SIZE ? `${stamps} of ${CARD_SIZE} stamps` : `${stamps} stamps, a full card`}
+          {stamps < size ? (
+            `${stamps} of ${size} stamps`
+          ) : (
+            <Link href="/member/rewards" className="underline">
+              {stamps} stamps, enough for a reward
+            </Link>
+          )}
         </p>
       </div>
 
@@ -58,7 +69,7 @@ async function Card() {
 
       <section className="flex flex-col gap-3">
         <Heading>Your {TIER_NAMES[level.tier.id]} benefits</Heading>
-        <Benefits items={level.tier.benefits} />
+        <Benefits items={level.tier.benefits} used={used} />
       </section>
       {level.next && (
         <section className="flex flex-col gap-3 rounded-lg bg-tile p-4">

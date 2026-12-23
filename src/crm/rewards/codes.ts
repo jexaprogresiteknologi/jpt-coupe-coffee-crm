@@ -50,18 +50,21 @@ export type LiveCode = {
   method: Method;
   status: LiveStatus;
   expiresAt: Date;
+  /** By the database's clock, for a countdown. */
+  secondsLeft: number;
 };
 
 const isLive = (status: string) => status === "issuing" || status === "open" || status === "expiring";
 
 export async function liveCode(db: Queryable, who: Who): Promise<LiveCode | null> {
   const [r] = await db`
-    select c.id, c.code, c.stamp_cost, c.method, c.status, c.expires_at, r.name
+    select c.id, c.code, c.stamp_cost, c.method, c.status, c.expires_at, r.name,
+           greatest(0, extract(epoch from c.expires_at - now()))::int as seconds_left
     from reward_codes c join rewards r on r.id = c.reward_id
     where c.org_id = ${who.orgId} and c.member_id = ${who.memberId}
       and c.status in ('issuing', 'open', 'expiring')`;
   if (!r) return null;
-  return { id: r.id, code: r.code, rewardName: r.name, stampCost: r.stamp_cost, method: r.method, status: r.status, expiresAt: r.expires_at };
+  return { id: r.id, code: r.code, rewardName: r.name, stampCost: r.stamp_cost, method: r.method, status: r.status, expiresAt: r.expires_at, secondsLeft: r.seconds_left };
 }
 
 const lockMember = (tx: Queryable, orgId: string, memberId: string) =>

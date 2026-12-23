@@ -3,6 +3,7 @@ import type { ReactNode } from "react";
 
 const TABS = [
   { href: "/member", label: "Card" },
+  { href: "/member/rewards", label: "Rewards" },
   { href: "/member/levels", label: "Levels" },
   { href: "/member/history", label: "History" },
   { href: "/member/profile", label: "Profile" },
@@ -19,7 +20,7 @@ export function MemberShell({ current, children }: { current: Tab; children: Rea
         <span className="font-mono text-xs uppercase tracking-widest text-muted">The Regulars</span>
       </header>
       <main className="flex flex-1 flex-col gap-7 px-5 py-6">{children}</main>
-      <nav aria-label="Member" className="sticky bottom-0 grid grid-cols-4 border-t border-rule bg-paper">
+      <nav aria-label="Member" className="sticky bottom-0 grid grid-cols-5 border-t border-rule bg-paper">
         {TABS.map((tab) => (
           <Link
             key={tab.href}
