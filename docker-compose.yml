@@ -87,7 +87,8 @@ services:
   backup:
     image: postgres:18
     restart: unless-stopped
-    entrypoint: ["bash", "/scripts/backup.sh", "loop"]
+    # `command`, not `entrypoint`: `docker compose run backup ...` must be able to replace it.
+    command: ["bash", "/scripts/backup.sh", "loop"]
     environment:
       PGHOST: db
       PGUSER: crm_owner
