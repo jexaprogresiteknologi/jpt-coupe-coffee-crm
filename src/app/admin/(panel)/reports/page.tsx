@@ -65,7 +65,7 @@ function ReportPanel({ report, query }: { report: Report; query: string }) {
       {report.rows.length === 0 ? (
         <Empty>Nothing in this period.</Empty>
       ) : (
-        <div className="max-h-96 overflow-y-auto">
+        <div className="max-h-[32rem] overflow-y-auto">
           <Table
             head={report.columns.map((column, i) => (
               <th key={column} className={`${th} ${i > 0 ? "text-right" : ""}`}>
@@ -76,7 +76,7 @@ function ReportPanel({ report, query }: { report: Report; query: string }) {
             {report.rows.map((row, n) => (
               <tr key={n} className={tr}>
                 {row.map((value, i) => (
-                  <td key={i} className={`${td} ${i > 0 ? "text-right tabular-nums" : "text-ink"}`}>
+                  <td key={i} className={`${td} ${i > 0 ? "text-right tabular-nums" : "text-ink"} ${report.columns[i] === "Date" ? "whitespace-nowrap" : ""}`}>
                     {value}
                   </td>
                 ))}

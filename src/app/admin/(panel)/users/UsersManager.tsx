@@ -99,7 +99,7 @@ export function UsersManager({ users }: { users: User[] }) {
                     value={u.role}
                     disabled={busy}
                     onChange={(e) => void send(`/api/admin/users/${u.id}`, { role: e.target.value }, "Role changed.")}
-                    className={`${field} w-32`}
+                    className={`${field} min-w-28`}
                   >
                     {ROLES.map(([value, label]) => (
                       <option key={value} value={value}>
