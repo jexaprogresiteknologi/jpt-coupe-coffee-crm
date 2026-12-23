@@ -5,7 +5,8 @@
  */
 import type { Db, Queryable } from "@/db/client";
 
-export type AdminIdentity = { id: string; orgId: string; name: string; role: "owner" | "staff" };
+export type Role = "owner" | "staff" | "cashier";
+export type AdminIdentity = { id: string; orgId: string; name: string; role: Role };
 
 export type AuditEntry = {
   action: string;

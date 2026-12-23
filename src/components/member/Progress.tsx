@@ -1,12 +1,15 @@
 import { TIER_NAMES, type Standing } from "@/crm/tiers";
 import { rupiah } from "@/lib/format";
 
-export function Progress({ spent, standing }: { spent: number; standing: Standing }) {
+/** `amounts` is false until the member's number is confirmed: then only the bar and level names show. */
+export function Progress({ spent, standing, amounts = true }: { spent: number; standing: Standing; amounts?: boolean }) {
   const { next, toNext, percent } = standing;
   return (
     <section aria-label="Level progress" className="flex flex-col gap-2">
       <p className="text-base text-body">
-        {next ? (
+        {!amounts ? (
+          next ? `On the way to ${TIER_NAMES[next.id]}` : "You're at the highest level."
+        ) : next ? (
           <>
             <strong className="text-ink">{rupiah(toNext)}</strong> more to reach {TIER_NAMES[next.id]}
           </>
@@ -24,10 +27,12 @@ export function Progress({ spent, standing }: { spent: number; standing: Standin
       >
         <div className="h-full rounded-full bg-walnut" style={{ width: `${percent}%` }} />
       </div>
-      <p className="font-mono text-xs text-muted">
-        {rupiah(spent)}
-        {next ? ` of ${rupiah(next.minSpend)}` : ""} spent in the last 12 months
-      </p>
+      {amounts && (
+        <p className="font-mono text-xs text-muted">
+          {rupiah(spent)}
+          {next ? ` of ${rupiah(next.minSpend)}` : ""} spent in the last 12 months
+        </p>
+      )}
     </section>
   );
 }

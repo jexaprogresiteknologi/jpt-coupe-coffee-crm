@@ -52,7 +52,7 @@ describe("registerMember", () => {
       phone_verified_at: null,
     });
     expect(await authenticateMember(db, r.token)).toEqual({
-      id: r.memberId, orgId, name: "Nina New", memberNo: 1, linked: false,
+      id: r.memberId, orgId, name: "Nina New", memberNo: 1, linked: false, confirmed: false,
     });
     expect(await balance(db, { orgId, memberId: r.memberId })).toBe(0);
   });

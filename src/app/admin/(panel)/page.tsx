@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { SpendChart } from "@/components/admin/SpendChart";
 import { Empty, field, LevelDot, MemberLink, Meter, PageHeader, Panel, primaryButton, Stat, Table, td, th, tr } from "@/components/admin/ui";
 import { LAPSED_DAYS, memberRows, NEARLY_PERCENT, summarise } from "@/crm/admin/members";
@@ -17,7 +18,8 @@ export const instant = false;
 const LISTED = 6;
 
 export default async function AdminOverviewPage() {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("cashier");
+  if (admin.role === "cashier") redirect("/admin/counter");
   const timezone = await outletTimezone(admin.orgId);
   const [rows, tiers, months, recent] = await Promise.all([
     memberRows(db(), admin.orgId),

@@ -1,6 +1,6 @@
 import type { Db } from "@/db/client";
 import { findSession } from "../auth/sessions";
-import type { AdminIdentity } from "./audit";
+import type { AdminIdentity, Role } from "./audit";
 
 /**
  * The signed-in admin for a session token, or null. A member session never qualifies (the session's
@@ -15,7 +15,9 @@ export async function authenticateAdmin(db: Db, token: string | undefined | null
   return row ? { id: row.id, orgId: row.org_id, name: row.name, role: row.role } : null;
 }
 
-/** Owners can do everything staff can. */
-export function hasRole(admin: Pick<AdminIdentity, "role">, required: "owner" | "staff"): boolean {
-  return required === "staff" || admin.role === "owner";
+const RANK: Record<Role, number> = { cashier: 1, staff: 2, owner: 3 };
+
+/** Each role can do everything the ones below it can: owner, staff, cashier (counter page only). */
+export function hasRole(admin: Pick<AdminIdentity, "role">, required: Role): boolean {
+  return RANK[admin.role] >= RANK[required];
 }

@@ -9,7 +9,7 @@ async function findActiveAdmin(db: Db, orgId: string, email: string) {
   const [row] = await db`
     select id, name, role from admin_users
     where org_id = ${orgId} and email = ${normalizeEmail(email)} and active`;
-  return row ? { id: row.id as string, name: row.name as string, role: row.role as "owner" | "staff" } : null;
+  return row ? { id: row.id as string, name: row.name as string, role: row.role as "owner" | "staff" | "cashier" } : null;
 }
 
 /** A code for an active admin, or null (and nothing written) for any other address. */

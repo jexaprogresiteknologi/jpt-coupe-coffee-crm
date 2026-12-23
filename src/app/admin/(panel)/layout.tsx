@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
 import { Nav, type NavItem } from "@/components/admin/Nav";
+import type { Role } from "@/crm/admin/audit";
 import { hasRole } from "@/crm/admin/guard";
 import { requireAdmin } from "@/lib/admin-auth";
 import { brand } from "@/lib/brand";
@@ -15,7 +16,7 @@ export const metadata: Metadata = {
 export const instant = false;
 
 /** The shell: navigation filtered by role. Later tasks add Rewards, Problems, Reports, Settings. */
-const NAV: (NavItem & { role: "owner" | "staff" })[] = [
+const NAV: (NavItem & { role: Role })[] = [
   { href: "/admin", label: "Overview", icon: "overview", role: "staff" },
   { href: "/admin/members", label: "Members", icon: "members", role: "staff" },
   { href: "/admin/levels", label: "Levels", icon: "levels", role: "owner" },
@@ -37,7 +38,7 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 }
 
 async function Shell({ children }: { children: ReactNode }) {
-  const admin = await requireAdmin();
+  const admin = await requireAdmin("cashier");
   const items = NAV.filter((item) => hasRole(admin, item.role)).map(({ href, label, icon }) => ({ href, label, icon }));
   return (
     <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">

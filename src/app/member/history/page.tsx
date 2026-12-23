@@ -1,6 +1,7 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { Heading, Loading, MemberShell } from "@/components/member/MemberShell";
-import { purchases, stampEvents } from "@/crm/members/activity";
+import { memberActivity } from "@/crm/members/view";
 import { db } from "@/db/client";
 import { date, rupiah } from "@/lib/format";
 import { requireMember } from "@/lib/member-auth";
@@ -21,14 +22,21 @@ export default function HistoryPage() {
 async function History() {
   const member = await requireMember();
   const who = { orgId: member.orgId, memberId: member.id };
-  const [bought, stamps, timezone] = await Promise.all([
-    purchases(db(), who),
-    stampEvents(db(), who),
+  const [{ confirmed, purchases: bought, stampEvents: stamps }, timezone] = await Promise.all([
+    memberActivity(db(), who),
     outletTimezone(member.orgId),
   ]);
   return (
     <>
       <h1 className="font-serif text-4xl text-ink">History</h1>
+      {!confirmed && (
+        <p className="text-base text-body">
+          Your history appears once we&apos;ve confirmed your number.{" "}
+          <Link href="/member" className="underline">
+            How to confirm it
+          </Link>
+        </p>
+      )}
       <section className="flex flex-col gap-2">
         <Heading>Purchases</Heading>
         {bought.length === 0 ? (

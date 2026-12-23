@@ -113,3 +113,48 @@ export function StatusButton({ memberId, blocked }: { memberId: string; blocked:
     </div>
   );
 }
+
+export function PhoneCheck({ memberId, phone, code, canRelease }: { memberId: string; phone: string; code: string; canRelease: boolean }) {
+  const router = useRouter();
+  const [releasing, setReleasing] = useState(false);
+  const [error, setError] = useState("");
+
+  async function run(action: "confirm-phone" | "release") {
+    setError("");
+    const res = await postJson(`/api/admin/members/${memberId}/${action}`, {});
+    if (!res.ok) return setError(res.error);
+    if (action === "release") router.replace("/admin/members");
+    else router.refresh();
+  }
+
+  return (
+    <div className="flex flex-col gap-3 text-sm text-body">
+      <p>
+        Check that a WhatsApp message with code <strong className="font-mono text-ink">{code}</strong> came from{" "}
+        <strong className="text-ink">{phone}</strong>, or that they show it on that phone.
+      </p>
+      <button type="button" onClick={() => run("confirm-phone")} className={`${primaryButton} self-start`}>
+        Confirm number
+      </button>
+      {canRelease &&
+        (releasing ? (
+          <div className="flex flex-col gap-2 rounded-lg border border-rule p-3">
+            <p>Delete this account and its personal data, so the real owner of the number can join?</p>
+            <div className="flex gap-2">
+              <button type="button" onClick={() => run("release")} className={primaryButton}>
+                Delete account
+              </button>
+              <button type="button" onClick={() => setReleasing(false)} className={quietButton}>
+                Cancel
+              </button>
+            </div>
+          </div>
+        ) : (
+          <button type="button" onClick={() => setReleasing(true)} className="self-start underline">
+            The number belongs to someone else
+          </button>
+        ))}
+      {error && <p className="text-[#8a2b1c]">{error}</p>}
+    </div>
+  );
+}

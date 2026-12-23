@@ -17,6 +17,10 @@ const ACTIONS: Record<string, string> = {
   "member.block": "Blocked a member",
   "member.unblock": "Unblocked a member",
   "levels.update": "Changed levels",
+  "member.confirm_phone": "Confirmed a number",
+  "member.delete": "Deleted a member",
+  "admin.add": "Added an admin",
+  "admin.update": "Changed an admin",
 };
 
 type Stamps = { stamps?: number; reason?: AdjustReason };

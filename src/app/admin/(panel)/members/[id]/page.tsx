@@ -4,6 +4,7 @@ import { z } from "zod";
 import { Avatar, Empty, LevelBadge, Meter, PageHeader, Panel, Stat, Table, Tag, td, th, tr } from "@/components/admin/ui";
 import { balance } from "@/crm/ledger";
 import { purchases, spend, stampEvents } from "@/crm/members/activity";
+import { phoneCheckCode } from "@/crm/members/phone-check";
 import { getProfile } from "@/crm/members/profile";
 import { standing, TIER_NAMES } from "@/crm/tiers";
 import { getTiers } from "@/crm/tiers/store";
@@ -11,7 +12,7 @@ import { db } from "@/db/client";
 import { requireAdmin } from "@/lib/admin-auth";
 import { date, memberNumber, rupiah } from "@/lib/format";
 import { outletTimezone } from "@/lib/timezone";
-import { AdjustForm, StatusButton } from "./MemberActions";
+import { AdjustForm, PhoneCheck, StatusButton } from "./MemberActions";
 
 export const metadata = { title: "Member" };
 // Read per visit (session and live data), so navigation here may wait for the server.
@@ -25,7 +26,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
   if (!id.success) notFound();
   const sql = db();
   const [found] = await sql`
-    select member_no, status, runchise_customer_id from members
+    select member_no, status, runchise_customer_id, phone_verified_at from members
     where org_id = ${admin.orgId} and id = ${id.data} and status <> 'deleted'`;
   if (!found) notFound();
   const who = { orgId: admin.orgId, memberId: id.data };
@@ -44,6 +45,7 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
   const facts = [
     ["Email", profile.email],
     ["Phone", profile.phone],
+    ["Number", found.phone_verified_at ? "Confirmed" : "Not confirmed"],
     ["Joined", date(profile.joinedAt, timezone)],
     ["Runchise", found.runchise_customer_id ? "Linked" : "Not linked yet"],
     ["News by email", profile.marketingEmailOk ? "Yes" : "No"],
@@ -156,6 +158,16 @@ export default async function AdminMemberPage({ params }: { params: Promise<{ id
               ))}
             </dl>
           </Panel>
+          {!found.phone_verified_at && found.status === "active" && (
+            <Panel title="Confirm the number">
+              <PhoneCheck
+                memberId={id.data}
+                phone={profile.phone}
+                code={phoneCheckCode(id.data, profile.phone)}
+                canRelease={admin.role === "owner"}
+              />
+            </Panel>
+          )}
           <Panel title="Correct stamps">
             <AdjustForm memberId={id.data} stamps={stamps} limit={admin.role === "owner" ? null : (settings[0]?.staff_adjust_limit ?? 5)} />
           </Panel>

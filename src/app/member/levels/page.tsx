@@ -33,7 +33,8 @@ async function Levels() {
       <div>
         <h1 className="font-serif text-4xl text-ink">Levels</h1>
         <p className="mt-2 text-base text-body">
-          Your level follows what you spend with us over the last 12 months. You have spent {rupiah(spent)}.
+          Your level follows what you spend with us over the last 12 months.
+          {member.confirmed && ` You have spent ${rupiah(spent)}.`}
         </p>
       </div>
       <ol className="flex flex-col gap-4">

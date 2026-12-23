@@ -1,12 +1,14 @@
 import Link from "next/link";
 import { Suspense } from "react";
+import { ConfirmNumber } from "@/components/member/ConfirmNumber";
 import { Benefits } from "@/components/member/Benefits";
 import { CARD_SIZE, MemberCard } from "@/components/member/MemberCard";
 import { Heading, Loading, MemberShell } from "@/components/member/MemberShell";
 import { Progress } from "@/components/member/Progress";
 import { balance } from "@/crm/ledger";
-import { purchases, spend } from "@/crm/members/activity";
+import { phoneCheckCode } from "@/crm/members/phone-check";
 import { getProfile } from "@/crm/members/profile";
+import { memberActivity } from "@/crm/members/view";
 import { standing, TIER_NAMES } from "@/crm/tiers";
 import { getTiers } from "@/crm/tiers/store";
 import { db } from "@/db/client";
@@ -29,14 +31,14 @@ async function Card() {
   const member = await requireMember();
   const who = { orgId: member.orgId, memberId: member.id };
   const sql = db();
-  const [spent, tiers, ledger, recent, profile, timezone] = await Promise.all([
-    spend(sql, who),
+  const [activity, tiers, ledger, profile, timezone] = await Promise.all([
+    memberActivity(sql, who, 3),
     getTiers(sql, member.orgId),
     balance(sql, who),
-    purchases(sql, who, 3),
     getProfile(sql, who),
     outletTimezone(member.orgId),
   ]);
+  const { spent, confirmed, purchases: recent } = activity;
   const level = standing(spent, tiers);
   const stamps = Math.max(0, ledger);
 
@@ -50,7 +52,9 @@ async function Card() {
         </p>
       </div>
 
-      <Progress spent={spent} standing={level} />
+      {!confirmed && <ConfirmNumber code={phoneCheckCode(member.id, profile.phone)} phone={profile.phone} />}
+
+      <Progress spent={spent} standing={level} amounts={confirmed} />
 
       <section className="flex flex-col gap-3">
         <Heading>Your {TIER_NAMES[level.tier.id]} benefits</Heading>
@@ -79,6 +83,7 @@ async function Card() {
         )}
       </section>
 
+      {confirmed && (
       <section className="flex flex-col gap-2">
         <Heading>Recent visits</Heading>
         {recent.length === 0 ? (
@@ -94,6 +99,7 @@ async function Card() {
           </ul>
         )}
       </section>
+      )}
     </>
   );
 }

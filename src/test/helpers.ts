@@ -59,7 +59,7 @@ export async function isolatedDb(): Promise<{ db: Db; drop: () => Promise<void> 
 export async function createAdmin(
   sql: Db,
   orgId: string,
-  overrides: { email?: string; role?: "owner" | "staff"; name?: string; active?: boolean } = {},
+  overrides: { email?: string; role?: "owner" | "staff" | "cashier"; name?: string; active?: boolean } = {},
 ) {
   const email = overrides.email ?? `admin-${randomUUID().slice(0, 8)}@example.test`;
   const [row] = await sql`

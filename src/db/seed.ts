@@ -53,6 +53,9 @@ async function main() {
       await earn(sql, { orgId: org.id, memberId: m.id, saleRef: saleId, stamps: 1 });
     }
   }
+  // The demo members with purchases have confirmed numbers; the others show the confirmation step.
+  await sql`update members set phone_verified_at = now()
+            where org_id = ${org.id} and phone_verified_at is null and runchise_customer_id is not null`;
   console.info("[seed] done");
 }
 
