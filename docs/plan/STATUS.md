@@ -32,9 +32,9 @@ For anything tested on hardware (scanner, cashier device, phones), record the mo
 | R-04 | Expiry and cancel | todo | |
 | R-05 | History | done | 22 Dec 2026. `/member/history`: purchases and stamp changes in plain words |
 | R-06 | Staff pilot of redemption (M3) | todo | |
-| A-01 | Members and adjustments | doing | 22 Dec 2026. Members list, detail, stamp correction with staff limit, block. Open: relink, data export and delete |
+| A-01 | Members and adjustments | doing | 23 Dec 2026. Members list (level filter, sorting, pages), detail, stamp correction with staff limit, block; desktop layout. Open: relink, data export and delete |
 | A-02 | Problems and reconciliation | todo | |
-| A-03 | Today and reports | doing | 22 Dec 2026. Level overview. Open: the reports in `05-admin.md`, CSV export |
+| A-03 | Today and reports | doing | 23 Dec 2026. Overview with headline figures, spending by month and members by level. Open: the reports in `05-admin.md`, CSV export |
 | L-01 | Privacy and agreements | todo | |
 | L-02 | Production readiness | todo | |
 | L-03 | Counter materials and training | todo | |

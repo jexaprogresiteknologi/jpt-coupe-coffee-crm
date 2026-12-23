@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { Nav, type NavItem } from "@/components/admin/Nav";
 import { hasRole } from "@/crm/admin/guard";
 import { requireAdmin } from "@/lib/admin-auth";
 import { SignOutButton } from "./SignOutButton";
@@ -13,13 +13,13 @@ export const metadata: Metadata = {
 export const instant = false;
 
 /** The shell: navigation filtered by role. Later tasks add Rewards, Problems, Reports, Settings. */
-const NAV = [
-  { href: "/admin", label: "Overview", role: "staff" },
-  { href: "/admin/members", label: "Members", role: "staff" },
-  { href: "/admin/levels", label: "Levels", role: "owner" },
-  { href: "/admin/users", label: "Admin users", role: "owner" },
-  { href: "/admin/audit", label: "Audit log", role: "owner" },
-] as const;
+const NAV: (NavItem & { role: "owner" | "staff" })[] = [
+  { href: "/admin", label: "Overview", icon: "overview", role: "staff" },
+  { href: "/admin/members", label: "Members", icon: "members", role: "staff" },
+  { href: "/admin/levels", label: "Levels", icon: "levels", role: "owner" },
+  { href: "/admin/users", label: "Admin users", icon: "users", role: "owner" },
+  { href: "/admin/audit", label: "Audit log", icon: "audit", role: "owner" },
+];
 
 export default function AdminLayout({ children }: { children: ReactNode }) {
   // The session is read at request time, so everything that needs it streams in behind Suspense
@@ -36,27 +36,26 @@ export default function AdminLayout({ children }: { children: ReactNode }) {
 
 async function Shell({ children }: { children: ReactNode }) {
   const admin = await requireAdmin();
+  const items = NAV.filter((item) => hasRole(admin, item.role)).map(({ href, label, icon }) => ({ href, label, icon }));
   return (
-    <div className="mx-auto flex min-h-dvh max-w-5xl flex-col gap-6 px-6 py-6 md:flex-row">
-      <aside className="flex shrink-0 flex-col gap-6 md:w-52">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-muted">The Regulars</p>
-          <p className="mt-1 font-serif text-2xl text-ink">Admin</p>
+    <div className="min-h-dvh lg:grid lg:grid-cols-[16rem_minmax(0,1fr)]">
+      <aside className="walnut flex flex-col gap-4 px-4 py-4 lg:sticky lg:top-0 lg:h-dvh lg:gap-8 lg:py-6">
+        <div className="px-3">
+          <p className="font-mono text-xs uppercase tracking-widest text-sand">The Regulars</p>
+          <p className="font-serif text-2xl text-cream">Admin</p>
         </div>
-        <nav aria-label="Admin" className="flex flex-row gap-4 md:flex-col md:gap-2">
-          {NAV.filter((item) => hasRole(admin, item.role)).map((item) => (
-            <Link key={item.href} href={item.href} className="py-2 text-base text-body">
-              {item.label}
-            </Link>
-          ))}
-        </nav>
-        <div className="mt-auto flex flex-col gap-1 text-sm text-body">
-          <span>{admin.name}</span>
-          <span className="font-mono text-xs uppercase text-muted">{admin.role}</span>
+        <Nav items={items} />
+        <div className="flex items-center justify-between gap-3 border-t border-white/15 px-3 pt-4 lg:mt-auto">
+          <div className="min-w-0">
+            <p className="truncate text-sm font-medium text-cream">{admin.name}</p>
+            <p className="text-xs capitalize text-sand">{admin.role}</p>
+          </div>
           <SignOutButton />
         </div>
       </aside>
-      <main className="min-w-0 flex-1">{children}</main>
+      <main className="min-w-0 px-4 py-6 sm:px-8 lg:py-8">
+        <div className="mx-auto w-full max-w-[100rem]">{children}</div>
+      </main>
     </div>
   );
 }

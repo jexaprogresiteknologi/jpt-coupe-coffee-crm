@@ -1,3 +1,5 @@
+import { PageHeader } from "@/components/admin/ui";
+import { memberRows, summarise } from "@/crm/admin/members";
 import { getTiers } from "@/crm/tiers/store";
 import { db } from "@/db/client";
 import { requireAdmin } from "@/lib/admin-auth";
@@ -9,16 +11,14 @@ export const instant = false;
 
 export default async function AdminLevelsPage() {
   const admin = await requireAdmin("owner");
-  const tiers = await getTiers(db(), admin.orgId);
+  const [tiers, rows] = await Promise.all([getTiers(db(), admin.orgId), memberRows(db(), admin.orgId)]);
   return (
-    <section className="flex flex-col gap-5">
-      <div>
-        <h1 className="font-serif text-4xl text-ink">Levels</h1>
-        <p className="mt-2 text-body">
-          A member&apos;s level follows what they spent in the last 12 months. Changes apply at once, to everyone.
-        </p>
-      </div>
-      <LevelsForm tiers={tiers} />
-    </section>
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Levels"
+        description="A member's level follows what they spent in the last 12 months. Changes apply at once, to everyone."
+      />
+      <LevelsForm tiers={tiers} counts={summarise(rows, tiers).counts} />
+    </div>
   );
 }

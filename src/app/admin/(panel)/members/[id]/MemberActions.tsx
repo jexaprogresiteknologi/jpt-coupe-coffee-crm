@@ -2,16 +2,9 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import { authField, postJson } from "@/components/auth/form";
-import type { AdjustReason } from "@/crm/admin/members";
-
-const REASONS: Record<AdjustReason, string> = {
-  missed_scan: "Missed scan",
-  wrong_member: "Wrong member",
-  complaint: "Complaint",
-  test: "Test",
-  other: "Other",
-};
+import { REASON_LABELS } from "@/components/admin/reasons";
+import { field, primaryButton, quietButton } from "@/components/admin/ui";
+import { postJson } from "@/components/auth/form";
 
 export function AdjustForm({ memberId, stamps, limit }: { memberId: string; stamps: number; limit: number | null }) {
   const router = useRouter();
@@ -42,22 +35,21 @@ export function AdjustForm({ memberId, stamps, limit }: { memberId: string; stam
 
   return (
     <form
-      className="flex flex-col gap-3 rounded-lg bg-tile p-4"
+      className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
         void submit(e.currentTarget);
       }}
     >
-      <h2 className="font-serif text-2xl text-ink">Correct stamps</h2>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <div className="flex flex-col gap-3">
         <label className="flex flex-col gap-1 text-sm text-muted">
           Add or remove (use - to remove)
-          <input type="number" required step={1} value={delta} onChange={(e) => setDelta(e.target.value)} className={authField} />
+          <input type="number" required step={1} value={delta} onChange={(e) => setDelta(e.target.value)} className={field} />
         </label>
         <label className="flex flex-col gap-1 text-sm text-muted">
           Reason
-          <select name="reason" required className={authField}>
-            {Object.entries(REASONS).map(([value, label]) => (
+          <select name="reason" required className={field}>
+            {Object.entries(REASON_LABELS).map(([value, label]) => (
               <option key={value} value={value}>
                 {label}
               </option>
@@ -66,14 +58,14 @@ export function AdjustForm({ memberId, stamps, limit }: { memberId: string; stam
         </label>
         <label className="flex flex-col gap-1 text-sm text-muted">
           Note
-          <input name="note" maxLength={200} className={authField} />
+          <input name="note" maxLength={200} className={field} />
         </label>
       </div>
       <p className="text-sm text-muted">
         {Number.isInteger(change) && change !== 0 ? `New balance: ${stamps + change}. ` : ""}
         {limit === null ? "" : `You can change up to ${limit} at a time.`}
       </p>
-      <button type="submit" disabled={saving} className="min-h-11 self-start rounded-full bg-walnut px-5 text-sm font-semibold text-cream disabled:opacity-60">
+      <button type="submit" disabled={saving} className={`${primaryButton} self-start`}>
         {saving ? "Saving…" : "Save correction"}
       </button>
       {message && (
@@ -99,21 +91,21 @@ export function StatusButton({ memberId, blocked }: { memberId: string; blocked:
   }
 
   return (
-    <div className="flex flex-col items-start gap-2">
+    <div className="flex flex-col items-end gap-2">
       {confirming ? (
         <div className="flex flex-wrap items-center gap-3">
           <span className="text-body">
             {blocked ? "Let this member sign in and earn again?" : "Sign this member out and stop them earning?"}
           </span>
-          <button type="button" onClick={run} className="min-h-11 rounded-full bg-walnut px-5 text-sm font-semibold text-cream">
+          <button type="button" onClick={run} className={primaryButton}>
             {blocked ? "Unblock" : "Block"}
           </button>
-          <button type="button" onClick={() => setConfirming(false)} className="min-h-11 text-sm underline">
+          <button type="button" onClick={() => setConfirming(false)} className={quietButton}>
             Cancel
           </button>
         </div>
       ) : (
-        <button type="button" onClick={() => setConfirming(true)} className="min-h-11 text-sm underline">
+        <button type="button" onClick={() => setConfirming(true)} className={quietButton}>
           {blocked ? "Unblock member" : "Block member"}
         </button>
       )}

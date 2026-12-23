@@ -15,6 +15,8 @@ export type MemberRow = {
   spend: number;
   stamps: number;
   lastPurchase: Date | null;
+  /** Completed purchases in the level window. */
+  visits: number;
   joinedAt: Date;
 };
 
@@ -30,12 +32,13 @@ export async function memberRows(db: Queryable, orgId: string, options: { search
   const since = windowStart(options.now ?? new Date());
   const rows = await db`
     select m.id, m.member_no, m.name, m.phone_e164, m.status, m.created_at,
-      coalesce(s.spend, 0)::bigint as spend, s.last_purchase,
+      coalesce(s.spend, 0)::bigint as spend, s.last_purchase, coalesce(s.visits, 0)::int as visits,
       coalesce((select sum(delta) from stamp_ledger l where l.org_id = m.org_id and l.member_id = m.id), 0)::int as stamps
     from members m
     left join lateral (
       select sum(greatest(coalesce(total_sales, 0) - total_refund, 0)) filter (where sales_time >= ${since}) as spend,
-             max(sales_time) as last_purchase
+             max(sales_time) as last_purchase,
+             count(*) filter (where sales_time >= ${since}) as visits
       from runchise_sales where member_id = m.id and status = 'ok') s on true
     where m.org_id = ${orgId} and m.status <> 'deleted'
       ${
@@ -55,6 +58,7 @@ export async function memberRows(db: Queryable, orgId: string, options: { search
     spend: Number(r.spend),
     stamps: r.stamps,
     lastPurchase: r.last_purchase,
+    visits: r.visits,
     joinedAt: r.created_at,
   }));
 }

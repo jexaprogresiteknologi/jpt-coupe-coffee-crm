@@ -1,6 +1,9 @@
 import Link from "next/link";
-import { LAPSED_DAYS, memberRows, summarise } from "@/crm/admin/members";
-import { TIER_IDS, TIER_NAMES } from "@/crm/tiers";
+import { SpendChart } from "@/components/admin/SpendChart";
+import { Empty, field, LevelDot, MemberLink, Meter, PageHeader, Panel, primaryButton, Stat, Table, td, th, tr } from "@/components/admin/ui";
+import { LAPSED_DAYS, memberRows, NEARLY_PERCENT, summarise } from "@/crm/admin/members";
+import { monthlySpend, recentPurchases } from "@/crm/admin/reports";
+import { standing, TIER_IDS, TIER_NAMES } from "@/crm/tiers";
 import { getTiers } from "@/crm/tiers/store";
 import { db } from "@/db/client";
 import { requireAdmin } from "@/lib/admin-auth";
@@ -11,68 +14,159 @@ export const metadata = { title: "Overview" };
 // Read per visit (session and live data), so navigation here may wait for the server.
 export const instant = false;
 
+const LISTED = 6;
+
 export default async function AdminOverviewPage() {
   const admin = await requireAdmin();
-  const [rows, tiers, timezone] = await Promise.all([
+  const timezone = await outletTimezone(admin.orgId);
+  const [rows, tiers, months, recent] = await Promise.all([
     memberRows(db(), admin.orgId),
     getTiers(db(), admin.orgId),
-    outletTimezone(admin.orgId),
+    monthlySpend(db(), admin.orgId, timezone),
+    recentPurchases(db(), admin.orgId, LISTED),
   ]);
   const summary = summarise(rows, tiers);
+  const active = rows.filter((r) => r.status === "active");
+  const spent = active.reduce((sum, r) => sum + r.spend, 0);
+  const visits = active.reduce((sum, r) => sum + r.visits, 0);
+  const stamps = active.reduce((sum, r) => sum + r.stamps, 0);
+  const buyers = active.filter((r) => r.lastPurchase).length;
+
   return (
-    <section className="flex flex-col gap-8">
-      <div>
-        <h1 className="font-serif text-4xl text-ink">Overview</h1>
-        <p className="mt-2 text-body">
-          {summary.total} members, {summary.joinedThisWeek} joined in the last 7 days.
-        </p>
-      </div>
-      <dl className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {TIER_IDS.map((id) => (
-          <div key={id} className="rounded-lg bg-tile p-4">
-            <dt className="font-mono text-xs uppercase tracking-widest text-muted">{TIER_NAMES[id]}</dt>
-            <dd className="mt-1 font-serif text-4xl text-ink">{summary.counts[id]}</dd>
-          </div>
-        ))}
+    <div className="flex flex-col gap-6">
+      <PageHeader
+        title="Overview"
+        description={date(new Date(), timezone)}
+        actions={
+          <form action="/admin/members" role="search" className="flex gap-2">
+            <input name="q" placeholder="Find a member" aria-label="Find a member" className={`${field} sm:w-72`} />
+            <button className={primaryButton}>Search</button>
+          </form>
+        }
+      />
+
+      <dl className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+        <Stat label="Members" value={summary.total} hint={`${summary.joinedThisWeek} joined in the last 7 days`} />
+        <Stat
+          label="Spent by members, 12 months"
+          value={rupiah(spent)}
+          hint={visits ? `${visits} purchases, ${rupiah(Math.round(spent / visits))} on average` : "No purchases yet"}
+        />
+        <Stat
+          label={`Not back in ${LAPSED_DAYS} days`}
+          value={summary.lapsed.length}
+          hint={`Of ${buyers} members who have bought`}
+        />
+        <Stat label="Stamps not yet used" value={stamps} hint="Across all active members" />
       </dl>
-      <div className="grid gap-8 md:grid-cols-2">
-        <div>
-          <h2 className="font-serif text-2xl text-ink">Close to the next level</h2>
-          {summary.nearly.length === 0 ? (
-            <p className="mt-2 text-muted">Nobody right now.</p>
-          ) : (
-            <ul className="mt-2 divide-y divide-rule">
-              {summary.nearly.slice(0, 10).map((m) => (
-                <li key={m.id} className="flex justify-between gap-3 py-2">
-                  <Link href={`/admin/members/${m.id}`} className="underline">
-                    {m.name}
+
+      <div className="grid gap-4 xl:grid-cols-3">
+        <Panel title="Member spending by month" note="Purchases linked to a member, after discounts and refunds" className="xl:col-span-2">
+          <SpendChart months={months} />
+        </Panel>
+        <Panel title="Members by level">
+          <ul className="flex flex-col gap-1">
+            {TIER_IDS.map((id) => {
+              const count = summary.counts[id];
+              const share = summary.total ? Math.round((count / summary.total) * 100) : 0;
+              return (
+                <li key={id}>
+                  <Link href={`/admin/members?level=${id}`} className="-mx-2 block rounded-lg px-2 py-2.5 hover:bg-paper">
+                    <span className="mb-2 flex items-center gap-2 text-sm">
+                      <LevelDot tier={id} />
+                      <span className="font-medium text-ink">{TIER_NAMES[id]}</span>
+                      <span className="ml-auto font-semibold text-ink">{count}</span>
+                      <span className="w-10 text-right text-xs text-muted">{share}%</span>
+                    </span>
+                    <Meter percent={share} label={`${TIER_NAMES[id]} share of members`} />
                   </Link>
-                  <span className="text-sm text-muted">
-                    {rupiah(m.toNext)} to {TIER_NAMES[m.next]}
-                  </span>
                 </li>
-              ))}
-            </ul>
-          )}
-        </div>
-        <div>
-          <h2 className="font-serif text-2xl text-ink">No purchase in {LAPSED_DAYS} days</h2>
-          {summary.lapsed.length === 0 ? (
-            <p className="mt-2 text-muted">Nobody right now.</p>
-          ) : (
-            <ul className="mt-2 divide-y divide-rule">
-              {summary.lapsed.slice(0, 10).map((m) => (
-                <li key={m.id} className="flex justify-between gap-3 py-2">
-                  <Link href={`/admin/members/${m.id}`} className="underline">
-                    {m.name}
-                  </Link>
-                  <span className="text-sm text-muted">last {date(m.lastPurchase!, timezone)}</span>
-                </li>
-              ))}
-            </ul>
-          )}
-        </div>
+              );
+            })}
+          </ul>
+        </Panel>
       </div>
-    </section>
+
+      <div className="grid gap-4 lg:grid-cols-2 2xl:grid-cols-3">
+        <Panel title="Close to the next level" note={`${NEARLY_PERCENT}% of the way or more`} flush>
+          {summary.nearly.length === 0 ? (
+            <Empty>Nobody right now.</Empty>
+          ) : (
+            <Table
+              head={
+                <>
+                  <th className={th}>Member</th>
+                  <th className={`${th} hidden sm:table-cell`}>Next level</th>
+                  <th className={`${th} text-right`}>Still to spend</th>
+                </>
+              }
+            >
+              {summary.nearly.slice(0, LISTED).map((m) => (
+                <tr key={m.id} className={tr}>
+                  <td className={td}>
+                    <MemberLink id={m.id} name={m.name} />
+                  </td>
+                  <td className={`${td} hidden w-32 sm:table-cell`}>
+                    <span className="mb-1 block text-xs">{TIER_NAMES[m.next]}</span>
+                    <Meter percent={standing(m.spend, tiers).percent} label={`Progress to ${TIER_NAMES[m.next]}`} />
+                  </td>
+                  <td className={`${td} whitespace-nowrap text-right tabular-nums`}>{rupiah(m.toNext)}</td>
+                </tr>
+              ))}
+            </Table>
+          )}
+        </Panel>
+        <Panel title={`Not back in ${LAPSED_DAYS} days`} note="Worth a message or a hello" flush>
+          {summary.lapsed.length === 0 ? (
+            <Empty>Everyone has been in recently.</Empty>
+          ) : (
+            <Table
+              head={
+                <>
+                  <th className={th}>Member</th>
+                  <th className={th}>Last purchase</th>
+                  <th className={`${th} hidden text-right sm:table-cell`}>Spent, 12 months</th>
+                </>
+              }
+            >
+              {summary.lapsed.slice(0, LISTED).map((m) => (
+                <tr key={m.id} className={tr}>
+                  <td className={td}>
+                    <MemberLink id={m.id} name={m.name} />
+                  </td>
+                  <td className={`${td} whitespace-nowrap`}>{date(m.lastPurchase!, timezone)}</td>
+                  <td className={`${td} hidden whitespace-nowrap text-right tabular-nums sm:table-cell`}>{rupiah(m.spend)}</td>
+                </tr>
+              ))}
+            </Table>
+          )}
+        </Panel>
+        <Panel title="Latest purchases" flush className="lg:col-span-2 2xl:col-span-1">
+          {recent.length === 0 ? (
+            <Empty>No purchases yet.</Empty>
+          ) : (
+            <Table
+              head={
+                <>
+                  <th className={th}>Member</th>
+                  <th className={`${th} hidden sm:table-cell`}>Date</th>
+                  <th className={`${th} text-right`}>Amount</th>
+                </>
+              }
+            >
+              {recent.map((p, i) => (
+                <tr key={i} className={tr}>
+                  <td className={td}>
+                    <MemberLink id={p.memberId} name={p.name} detail={<span className="sm:hidden">{date(p.at, timezone)}</span>} />
+                  </td>
+                  <td className={`${td} hidden whitespace-nowrap sm:table-cell`}>{date(p.at, timezone)}</td>
+                  <td className={`${td} whitespace-nowrap text-right tabular-nums`}>{rupiah(p.amount)}</td>
+                </tr>
+              ))}
+            </Table>
+          )}
+        </Panel>
+      </div>
+    </div>
   );
 }
