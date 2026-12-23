@@ -18,6 +18,7 @@ export const instant = false;
 /** The shell: navigation filtered by role. Later tasks add Problems, Reports, Settings. */
 const NAV: (NavItem & { role: Role })[] = [
   { href: "/admin", label: "Overview", icon: "overview", role: "staff" },
+  { href: "/admin/counter", label: "Counter", icon: "counter", role: "cashier" },
   { href: "/admin/members", label: "Members", icon: "members", role: "staff" },
   { href: "/admin/levels", label: "Levels", icon: "levels", role: "owner" },
   { href: "/admin/rewards", label: "Rewards", icon: "rewards", role: "owner" },
